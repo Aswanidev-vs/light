@@ -15,7 +15,13 @@ const router = createRouter({
     { path: '/receive', component: ReceiveView, meta: { title: 'Receive' } },
     { path: '/history', component: HistoryView, meta: { title: 'History' } },
     { path: '/settings', component: SettingsView, meta: { title: 'Settings' } },
+    { path: '/:pathMatch(.*)*', redirect: '/send' },
   ],
+})
+
+router.afterEach((to) => {
+  const title = typeof to.meta.title === 'string' ? to.meta.title : ''
+  document.title = !title || title === 'Send' ? 'Light' : `${title} · Light`
 })
 
 createApp(App).use(router).mount('#app')

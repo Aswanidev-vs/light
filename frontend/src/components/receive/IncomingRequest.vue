@@ -1,66 +1,83 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import AppDialog from '../common/AppDialog.vue'
 import { useTransfers } from '../../composables/useTransfers'
 import { useUI } from '../../composables/useUI'
-import Icon from '../common/Icon.vue'
 import { formatBytes } from '../../lib/format'
+import type { PendingFile } from '../../types'
 
 const { pendingReceive, acceptReceive, rejectReceive } = useTransfers()
 const { toast } = useUI()
 
+const files = computed<PendingFile[]>(() => pendingReceive.value?.files ?? [])
+const selected = computed<string[]>(() => pendingReceive.value?.selected ?? [])
+const senderName = computed(() => pendingReceive.value?.senderName || 'A nearby device')
+
 function toggle(name: string) {
-  const pr = pendingReceive.value
-  if (!pr) return
-  const i = pr.selected.indexOf(name)
-  if (i >= 0) pr.selected.splice(i, 1)
-  else pr.selected.push(name)
+  const current = pendingReceive.value
+  if (!current) return
+  const i = current.selected.indexOf(name)
+  if (i >= 0) current.selected.splice(i, 1)
+  else current.selected.push(name)
 }
 
 async function accept() {
-  await acceptReceive()
-  toast('Accepting files…', 'success')
+  try {
+    await acceptReceive()
+    toast('Accepting files…', 'success')
+  } catch {
+    toast('Could not accept the files. Try again.', 'error')
+  }
 }
-async function reject() {
-  await rejectReceive()
-  toast('Transfer declined', 'info')
+
+async function decline() {
+  try {
+    await rejectReceive()
+    toast('Transfer declined', 'info')
+  } catch {
+    toast('Could not decline the transfer. Try again.', 'error')
+  }
 }
 </script>
 
 <template>
-  <div
-    v-if="pendingReceive"
-    class="fixed inset-0 z-[1000] flex items-end justify-center bg-black/50 p-4 pb-[max(1rem,var(--app-inset-bottom))] sm:grid sm:place-items-center"
-    @click.self="reject"
-  >
-    <div class="card max-h-[calc(100dvh-1rem)] w-full max-w-md animate-slideUp overflow-y-auto p-5">
-      <div class="mb-1 flex items-center gap-2 text-accent">
-        <Icon name="receive" />
-        <span class="font-semibold">Incoming files</span>
-      </div>
-      <p class="mb-4 text-sm text-content-muted">
-        from <span class="font-medium text-content">{{ pendingReceive.senderName }}</span>
-      </p>
+  <AppDialog v-if="pendingReceive" :open="true" labelled-by="incoming-title" :dismissible="false">
+    <header class="shrink-0 border-b border-line px-5 py-4">
+      <h2 id="incoming-title" class="text-base font-medium text-content">Incoming files</h2>
+      <p class="meta mt-1 truncate">from {{ senderName }}</p>
+    </header>
 
-      <ul class="mb-4 flex max-h-60 flex-col gap-1 overflow-auto">
-        <li
-          v-for="f in pendingReceive.files"
-          :key="f.name"
-          class="flex items-center gap-2 rounded-lg px-2 py-2 hover:bg-white/5"
+    <ul class="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+      <li v-for="f in files" :key="f.name">
+        <label
+          class="flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-2 transition-colors duration-fast ease-base hover:bg-surface-2"
         >
           <input
             type="checkbox"
-            :checked="pendingReceive.selected.includes(f.name)"
-            class="accent-accent"
+            class="h-5 w-5 shrink-0 accent-accent"
+            :checked="selected.includes(f.name)"
             @change="toggle(f.name)"
           />
-          <span class="min-w-0 flex-1 truncate text-sm">{{ f.name }}</span>
-          <span class="shrink-0 text-xs text-content-faint">{{ formatBytes(f.size) }}</span>
-        </li>
-      </ul>
+          <span class="min-w-0 flex-1 truncate text-sm text-content">{{ f.name }}</span>
+          <span class="meta num shrink-0">{{ formatBytes(f.size) }}</span>
+        </label>
+      </li>
+    </ul>
 
-      <div class="flex flex-col gap-2 sm:flex-row">
-        <button class="btn-ghost order-2 flex-1 border border-white/10 sm:order-1" @click="reject">Decline</button>
-        <button class="btn-accent order-1 flex-1 sm:order-2" @click="accept">Accept {{ pendingReceive.selected.length }}</button>
+    <footer
+      class="flex shrink-0 flex-col gap-3 border-t border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p class="meta">{{ selected.length }} of {{ files.length }} files selected</p>
+      <div class="flex gap-2">
+        <button class="btn btn-quiet flex-1 text-sm sm:flex-none" @click="decline">Decline</button>
+        <button
+          class="btn btn-primary flex-1 text-sm sm:flex-none"
+          :disabled="selected.length === 0"
+          @click="accept"
+        >
+          {{ selected.length ? `Accept ${selected.length} files` : 'Accept files' }}
+        </button>
       </div>
-    </div>
-  </div>
+    </footer>
+  </AppDialog>
 </template>

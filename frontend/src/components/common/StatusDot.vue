@@ -4,11 +4,12 @@ defineProps<{ status?: 'online' | 'offline' | 'transferring' }>()
 
 <template>
   <span
-    class="inline-block h-2 w-2 rounded-full"
+    class="inline-block h-2 w-2 shrink-0 rounded-full"
     :class="{
       'bg-ok': status === 'online',
       'bg-content-faint': status === 'offline' || !status,
-      'bg-accent animate-pulse': status === 'transferring',
+      'bg-accent motion-safe:animate-pulse': status === 'transferring',
     }"
+    aria-hidden="true"
   />
 </template>

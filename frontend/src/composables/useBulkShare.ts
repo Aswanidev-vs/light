@@ -2,13 +2,15 @@ import { ref, computed } from 'vue'
 import { Dialogs } from '@wailsio/runtime'
 import type { FileFilter } from '@wailsio/runtime/types/dialogs'
 import { FileTransferService } from '../../bindings/light/internal/light'
+import { useUI } from './useUI'
+
+const { toast } = useUI()
 
 export type PickCategory = 'images' | 'video' | 'audio' | 'documents' | 'games'
 
-interface Category {
+export interface Category {
   id: PickCategory
   label: string
-  icon: string
   /** MIME types sent to Android's SAF picker via EXTRA_MIME_TYPES. */
   mimeTypes: string[]
   /** Extension patterns used as the native desktop dialog filter. */
@@ -16,20 +18,18 @@ interface Category {
 }
 
 const CATEGORIES: Category[] = [
-  { id: 'images', label: 'Images', icon: 'file', mimeTypes: ['image/*'], patterns: '*.jpg;*.jpeg;*.png;*.webp;*.gif;*.heic;*.bmp' },
-  { id: 'video', label: 'Video', icon: 'file', mimeTypes: ['video/*'], patterns: '*.mp4;*.mkv;*.mov;*.webm;*.avi;*.m4v' },
-  { id: 'audio', label: 'Audio', icon: 'file', mimeTypes: ['audio/*'], patterns: '*.mp3;*.m4a;*.flac;*.wav;*.ogg;*.aac' },
+  { id: 'images', label: 'Images', mimeTypes: ['image/*'], patterns: '*.jpg;*.jpeg;*.png;*.webp;*.gif;*.heic;*.bmp' },
+  { id: 'video', label: 'Video', mimeTypes: ['video/*'], patterns: '*.mp4;*.mkv;*.mov;*.webm;*.avi;*.m4v' },
+  { id: 'audio', label: 'Audio', mimeTypes: ['audio/*'], patterns: '*.mp3;*.m4a;*.flac;*.wav;*.ogg;*.aac' },
   {
     id: 'documents',
     label: 'Documents',
-    icon: 'file',
     mimeTypes: ['application/pdf', 'application/msword', 'text/*'],
     patterns: '*.pdf;*.doc;*.docx;*.txt;*.md;*.csv;*.xls;*.xlsx;*.ppt;*.pptx',
   },
   {
     id: 'games',
     label: 'Games',
-    icon: 'file',
     // Installers, split APKs/OBB and mod archives cover what people actually
     // sideload; the provider treats an unrecognised type as a match anyway.
     mimeTypes: [
@@ -133,6 +133,11 @@ export function useBulkShare() {
       if (!paths?.length) return []
       await stage(paths)
       return paths
+    } catch {
+      // A dismissed dialog resolves empty; a rejection means the picker itself
+      // could not open, so the caller gets an empty list and a toast.
+      toast('Could not open the file picker. Try again.', 'error')
+      return []
     } finally {
       picking.value = false
     }

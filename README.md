@@ -41,7 +41,7 @@ removed after sending and stale picker cache is cleaned at app startup.
 - **Parallel Transfers** — Up to four selected files can upload concurrently
 - **Transfer History** — Completed and failed transfers are logged
 - **Safe file handling** — Collision-safe destination names plus automatic cleanup of failed and stale partial files
-- **Dark Theme** — Industrial-utilitarian design with amber accents
+- **Dark interface** — quiet graphite surfaces with a single amber link accent, readable at a glance
 
 See [docs/FEATURES.md](docs/FEATURES.md) for the complete current feature inventory and known limitations.
 

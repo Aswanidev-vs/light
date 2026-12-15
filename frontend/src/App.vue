@@ -18,11 +18,23 @@ const { showPair } = useUI()
 const { pendingReceive } = useTransfers()
 const updater = useUpdater()
 
+function guard(label: string, run: () => unknown) {
+  // Swallows both a synchronous throw and a rejected promise so one failed
+  // first load never stops the rest of the app from starting.
+  return Promise.resolve()
+    .then(run)
+    .catch((reason: unknown) => {
+      console.error(`[light] ${label} failed`, reason)
+    })
+}
+
 onMounted(async () => {
-  await settings.init()
-  await discovery.init()
-  await transfers.init()
-  await updater.initialize()
+  await Promise.allSettled([
+    guard('settings.init', () => settings.init()),
+    guard('discovery.init', () => discovery.init()),
+    guard('transfers.init', () => transfers.init()),
+  ])
+  await guard('updater.initialize', () => updater.initialize())
 })
 </script>
 
