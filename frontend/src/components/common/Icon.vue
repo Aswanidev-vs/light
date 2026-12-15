@@ -1,17 +1,48 @@
+<script lang="ts">
+export type IconName =
+  | 'send'
+  | 'receive'
+  | 'device-desktop'
+  | 'device-mobile'
+  | 'file'
+  | 'folder'
+  | 'settings'
+  | 'history'
+  | 'close'
+  | 'back'
+  | 'menu'
+  | 'pause'
+  | 'play'
+  | 'cancel'
+  | 'check'
+  | 'warning'
+  | 'info'
+  | 'clock'
+  | 'upload'
+  | 'download'
+  | 'refresh'
+  | 'qrcode'
+  | 'search'
+  | 'wifi'
+  | 'link'
+  | 'chevron-right'
+</script>
+
 <script setup lang="ts">
-defineProps<{ name: string; size?: number }>()
+withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
 </script>
 
 <template>
   <svg
-    :width="size || 20"
-    :height="size || 20"
+    :width="size"
+    :height="size"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
-    stroke-width="1.8"
+    stroke-width="1.5"
     stroke-linecap="round"
     stroke-linejoin="round"
+    aria-hidden="true"
     class="shrink-0"
   >
     <template v-if="name === 'send'">
@@ -28,6 +59,9 @@ defineProps<{ name: string; size?: number }>()
     </template>
     <template v-else-if="name === 'file'">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" /><path d="M14 2v6h6" />
+    </template>
+    <template v-else-if="name === 'folder'">
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
     </template>
     <template v-else-if="name === 'settings'">
       <circle cx="12" cy="12" r="3" />
@@ -60,6 +94,12 @@ defineProps<{ name: string; size?: number }>()
     <template v-else-if="name === 'warning'">
       <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" /><path d="M12 9v4M12 17h.01" />
     </template>
+    <template v-else-if="name === 'info'">
+      <circle cx="12" cy="12" r="9" /><path d="M12 16v-4" /><path d="M12 8h.01" />
+    </template>
+    <template v-else-if="name === 'clock'">
+      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l4 2" />
+    </template>
     <template v-else-if="name === 'upload'">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5M12 3v12" />
     </template>
@@ -80,6 +120,9 @@ defineProps<{ name: string; size?: number }>()
     </template>
     <template v-else-if="name === 'link'">
       <path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1" /><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+    </template>
+    <template v-else-if="name === 'chevron-right'">
+      <path d="m9 18 6-6-6-6" />
     </template>
     <template v-else>
       <circle cx="12" cy="12" r="9" />

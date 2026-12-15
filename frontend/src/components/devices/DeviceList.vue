@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useDiscovery } from '../../composables/useDiscovery'
 import { useUI } from '../../composables/useUI'
 import DeviceCard from './DeviceCard.vue'
@@ -12,7 +12,13 @@ const pullRoot = ref<HTMLElement | null>(null)
 const pullStartY = ref(0)
 const pullDistance = ref(0)
 const isPulling = ref(false)
+const pulled = ref(false)
 const pullThreshold = 64
+
+const pullLabel = computed(() => {
+  if (pulled.value && refreshing.value) return 'Refreshing devices…'
+  return pullDistance.value >= pullThreshold ? 'Release to refresh' : 'Pull to refresh'
+})
 
 function onTouchStart(event: TouchEvent) {
   const scrollHost = pullRoot.value?.parentElement
@@ -37,7 +43,9 @@ async function onTouchEnd() {
   isPulling.value = false
   pullDistance.value = 0
   if (!shouldRefresh) return
+  pulled.value = true
   await refreshDevices()
+  pulled.value = false
 }
 
 async function refreshDevices() {
@@ -52,53 +60,53 @@ async function refreshDevices() {
 <template>
   <div
     ref="pullRoot"
-    class="flex flex-col gap-3"
+    class="flex flex-col gap-4 p-4 sm:p-5"
     @touchstart="onTouchStart"
     @touchmove="onTouchMove"
     @touchend="onTouchEnd"
     @touchcancel="onTouchEnd"
   >
     <div
-      class="flex items-center justify-center gap-2 overflow-hidden text-xs text-content-faint transition-[height] duration-150"
-      :style="{ height: refreshing ? '2rem' : `${pullDistance}px` }"
+      v-if="pullDistance > 0 || (pulled && refreshing)"
+      class="flex items-center justify-center gap-2"
       aria-live="polite"
     >
-      <Icon name="refresh" :size="14" :class="refreshing ? 'animate-spin' : ''" />
-      <span>{{ refreshing ? 'Refreshing devices…' : pullDistance >= pullThreshold ? 'Release to refresh' : 'Pull to refresh' }}</span>
+      <Icon name="refresh" :size="16" class="text-content-faint" :class="refreshing ? 'motion-safe:animate-spin' : ''" />
+      <span class="meta">{{ pullLabel }}</span>
     </div>
-    <div class="flex items-center justify-between">
-      <div>
-        <div class="page-kicker">Nearby</div>
-        <h2 class="text-lg font-semibold tracking-tight text-content">Devices</h2>
-      </div>
+
+    <h1 class="page-title">Send</h1>
+
+    <div class="flex items-center justify-between gap-2">
+      <p class="meta">
+        Devices nearby · <span class="num">{{ devices.length }}</span>
+      </p>
       <div class="flex items-center gap-1">
-        <button class="btn-ghost px-2 py-1 text-xs" :disabled="refreshing" aria-label="Refresh devices" @click="refreshDevices">
-          <Icon name="refresh" :size="16" :class="refreshing ? 'animate-spin' : ''" />
+        <button
+          type="button"
+          class="btn btn-quiet min-h-11 min-w-11 px-0 sm:min-h-9 sm:min-w-9"
+          :disabled="refreshing"
+          aria-label="Refresh devices"
+          @click="refreshDevices"
+        >
+          <Icon name="refresh" :size="16" :class="refreshing ? 'motion-safe:animate-spin' : ''" />
         </button>
-        <button class="btn-ghost px-2 py-1 text-xs" @click="showPair = true">
+        <button type="button" class="btn btn-secondary min-h-11 shrink-0 px-3 text-meta sm:min-h-9" @click="showPair = true">
           <Icon name="qrcode" :size="16" />
           <span>Pair</span>
         </button>
       </div>
     </div>
 
-    <p
-      v-if="devices.length === 0"
-      class="rounded-lg border border-dashed border-white/10 px-4 py-6 text-center text-sm text-content-faint"
-    >
-      Searching for devices on your network…
-    </p>
-
-    <div v-else class="flex flex-col gap-2">
-      <DeviceCard
-        v-for="d in devices"
-        :key="d.id"
-        :device="d"
-        :selected="d.id === selectedId"
-        @select="select"
-      />
+    <div v-if="devices.length === 0" class="rounded-xl border border-line bg-surface-1 px-4 py-8 text-center">
+      <p class="text-sm text-content-muted">Looking for devices on this network</p>
+      <p class="meta mt-1">Make sure Light is open on the other device.</p>
     </div>
 
-    <WifiDirectPanel class="mt-1" />
+    <div v-else class="flex flex-col gap-1">
+      <DeviceCard v-for="d in devices" :key="d.id" :device="d" :selected="d.id === selectedId" @select="select" />
+    </div>
+
+    <WifiDirectPanel />
   </div>
 </template>

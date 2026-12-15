@@ -2,30 +2,33 @@
 import { computed } from 'vue'
 import { useTransfers } from '../composables/useTransfers'
 import FileRow from '../components/transfer/FileRow.vue'
-import Icon from '../components/common/Icon.vue'
 
 const { history, clearHistory } = useTransfers()
 const items = computed(() =>
-  history.value.filter((t) =>
-    ['completed', 'failed', 'cancelled'].includes(t.status),
-  ),
+  history.value.filter((t) => ['completed', 'failed', 'cancelled'].includes(t.status)),
 )
+
+async function clear() {
+  try {
+    await clearHistory()
+  } catch {
+    // The composable surfaces the failure as a toast.
+  }
+}
 </script>
 
 <template>
   <div class="page">
     <div class="page-header">
-      <div><div class="page-kicker">Activity</div><h1 class="page-title">History</h1></div>
-      <button v-if="items.length" class="btn-ghost text-xs text-danger" @click="clearHistory">
-        Clear
+      <h1 class="page-title">History</h1>
+      <button v-if="items.length" class="btn btn-danger-quiet text-sm" @click="clear">
+        Clear history
       </button>
     </div>
 
-    <p v-if="items.length === 0" class="grid flex-1 place-items-center text-sm text-content-faint">
-      No transfer history yet.
-    </p>
-    <div v-else class="flex flex-1 flex-col gap-2">
+    <div v-if="items.length" class="flex flex-col gap-2">
       <FileRow v-for="t in items" :key="t.id" :transfer="t" />
     </div>
+    <p v-else class="meta">Completed transfers are listed here.</p>
   </div>
 </template>

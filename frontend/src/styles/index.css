@@ -27,9 +27,9 @@
 
   body {
     margin: 0;
-    font-family: 'Inter', system-ui, sans-serif;
-    background: #0a0c09;
-    color: #edede8;
+    font-family: theme('fontFamily.sans');
+    background: theme('colors.ink.DEFAULT');
+    color: theme('colors.content.DEFAULT');
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -46,108 +46,15 @@
 }
 
 @layer components {
-  /* Wails draggable region — apply to headers only. */
+  /* Wails draggable region — apply to header bands only. */
   .drag-region {
     --wails-draggable: drag;
-  }
-
-  .glass {
-    background: rgba(23, 26, 21, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
-    backdrop-filter: blur(16px);
-  }
-
-  .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition no-drag;
-  }
-  .btn-accent {
-    @apply btn bg-accent text-ink shadow-[0_8px_20px_rgba(240,165,0,0.16)] hover:brightness-110;
-  }
-  .btn-ghost {
-    @apply btn text-content-muted hover:text-content hover:bg-white/5;
-  }
-
-  .nav-item {
-    @apply flex min-h-11 items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-content-muted transition no-drag hover:bg-white/5 hover:text-content;
-  }
-  .nav-item--active {
-    @apply bg-accent-soft text-accent;
-  }
-  .nav-item-mobile {
-    @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-medium tracking-wide text-content-faint no-drag transition-colors;
-  }
-  .nav-item-mobile--active {
-    @apply text-accent;
-  }
-
-  .card {
-    @apply rounded-xl border border-white/5 bg-surface-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)];
-  }
-
-  .page {
-    @apply flex h-full min-h-0 flex-col overflow-auto px-4 pb-5 pt-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8 xl:px-10;
-  }
-
-  .page-header {
-    @apply mb-5 flex items-end justify-between gap-4 sm:mb-6;
-  }
-
-  .page-kicker {
-    @apply mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent;
-  }
-
-  .page-title {
-    @apply text-2xl font-semibold tracking-[-0.03em] text-content md:text-3xl;
-  }
-
-  .field-label {
-    @apply mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-content-muted;
-  }
-
-  .field-input {
-    @apply w-full rounded-lg border border-white/10 bg-surface-0 px-3.5 py-3 text-sm text-content outline-none transition placeholder:text-content-faint focus:border-accent/70 focus:ring-2 focus:ring-accent/10;
-  }
-
-  .toggle {
-    @apply relative h-7 w-12 shrink-0 rounded-full bg-surface-3 p-0.5 transition-colors;
-  }
-
-  .toggle--on {
-    @apply bg-accent;
-  }
-
-  .toggle-thumb {
-    @apply absolute left-0.5 top-0.5 h-6 w-6 rounded-full bg-white shadow-[0_2px_5px_rgba(0,0,0,0.28)] transition-transform;
-  }
-
-  .toggle-thumb--on {
-    @apply translate-x-5;
-  }
-
-  .brand-lockup {
-    @apply flex items-center gap-2.5;
-  }
-
-  .brand-logo {
-    @apply h-9 w-9 shrink-0 rounded-xl border border-white/10 bg-black object-cover shadow-[0_8px_22px_rgba(0,0,0,0.24)];
-  }
-
-  .mobile-nav {
-    min-height: calc(4rem + var(--app-inset-bottom, 0px));
-    padding-right: var(--app-inset-right, 0px);
-    padding-bottom: var(--app-inset-bottom, 0px);
-    padding-left: var(--app-inset-left, 0px);
-  }
-
-  /* Keep the mobile brand below status bars and display cutouts. */
-  .mobile-header {
-    padding-top: max(0.75rem, var(--app-inset-top, 0px));
   }
 
   .app-shell {
     height: 100%;
     min-height: 100%;
+    background-color: theme('colors.ink.deep');
   }
 
   @supports (height: 100svh) {
@@ -162,9 +69,129 @@
     }
   }
 
+  .page {
+    @apply flex h-full min-h-0 flex-col overflow-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8;
+  }
+
+  .page-header {
+    @apply mb-6 flex items-end justify-between gap-4;
+  }
+
+  .page-title {
+    @apply text-2xl font-medium text-content sm:text-title;
+  }
+
+  .section-title {
+    @apply text-[15px] font-medium text-content;
+  }
+
+  .meta {
+    @apply text-meta text-content-faint;
+  }
+
+  .num {
+    @apply font-mono tabular-nums;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-surface-1;
+  }
+
+  .field-label {
+    @apply mb-2 block text-sm text-content-muted;
+  }
+
+  .field-input {
+    @apply min-h-11 w-full rounded-md border border-line bg-surface-0 px-3 text-sm text-content placeholder:text-content-faint focus:border-accent/70 focus:outline-none focus:ring-2 focus:ring-accent/15;
+  }
+
+  .btn {
+    @apply no-drag inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-fast ease-base disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10;
+  }
+
+  .btn-primary {
+    @apply btn bg-accent text-accent-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-accent-hover;
+  }
+
+  .btn-secondary {
+    @apply btn border border-line bg-surface-2 text-content shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-surface-3;
+  }
+
+  .btn-quiet {
+    @apply btn text-content-muted hover:bg-surface-2 hover:text-content;
+  }
+
+  .btn-danger-quiet {
+    @apply btn text-content-muted hover:bg-surface-2 hover:text-danger;
+  }
+
+  .toggle {
+    @apply relative h-6 w-11 shrink-0 rounded-full bg-surface-3 transition-colors duration-fast ease-base;
+  }
+
+  .toggle--on {
+    @apply bg-accent;
+  }
+
+  .toggle-thumb {
+    @apply absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-content transition-transform duration-fast ease-base;
+  }
+
+  .toggle-thumb--on {
+    @apply translate-x-5;
+  }
+
+  .nav-item {
+    @apply no-drag relative flex min-h-9 items-center gap-3 rounded-md px-3 text-sm text-content-muted transition-colors duration-fast ease-base hover:bg-surface-2 hover:text-content;
+  }
+
+  .nav-item--active {
+    @apply bg-surface-2 text-content;
+  }
+
+  /* Active marker: 2px accent bar on the row's leading edge. */
+  .nav-item--active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 1rem;
+    width: 2px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background-color: theme('colors.accent.DEFAULT');
+  }
+
+  .nav-item-mobile {
+    @apply no-drag flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium text-content-muted transition-colors duration-fast ease-base;
+  }
+
+  .nav-item-mobile--active {
+    @apply text-accent;
+  }
+
+  .mobile-nav {
+    min-height: calc(4rem + var(--app-inset-bottom, 0px));
+    padding-right: var(--app-inset-right, 0px);
+    padding-bottom: var(--app-inset-bottom, 0px);
+    padding-left: var(--app-inset-left, 0px);
+  }
+
+  /* Keep the mobile brand below status bars and display cutouts. */
+  .mobile-header {
+    padding-top: max(0.75rem, var(--app-inset-top, 0px));
+  }
+
+  .brand-lockup {
+    @apply flex min-w-0 items-center gap-2.5;
+  }
+
+  .brand-logo {
+    @apply h-8 w-8 shrink-0 rounded-md object-cover ring-1 ring-line;
+  }
+
   .drop-zone {
-    background-image: linear-gradient(135deg, rgba(240, 165, 0, 0.04), transparent 48%),
-      radial-gradient(circle at 50% 0%, rgba(52, 211, 153, 0.08), transparent 42%);
+    @apply rounded-xl border border-dashed border-line-strong bg-surface-0 transition-colors duration-fast ease-base hover:border-accent/70;
   }
 }
 
@@ -180,12 +207,20 @@
   height: 6px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(236, 235, 228, 0.14);
   border-radius: 999px;
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .page {
-    @apply px-6 py-7;
+/* Backstop for motion that is not wrapped in a motion-safe: gate — animations
+   and transitions collapse to an instant state change when the OS asks for
+   less motion. Nothing else (colour, layout, focus) is affected. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

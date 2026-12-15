@@ -1,7 +1,5 @@
 import { ref } from 'vue'
-import { DiscoveryService } from '../../bindings/light/internal/light'
-import { SettingsService } from '../../bindings/light/internal/light'
-import { DeviceType } from '../../bindings/light/internal/light'
+import { DeviceType, DiscoveryService, SettingsService } from '../../bindings/light/internal/light'
 import type { WifiDirectPeer } from '../../bindings/light/internal/light'
 import { useUI } from './useUI'
 import { useDiscovery } from './useDiscovery'
@@ -24,6 +22,16 @@ function isUnsupported(msg: string): boolean {
   const m = msg.toLowerCase()
   return m.includes('not supported') || m.includes('unsupported')
 }
+
+function messageOf(e: unknown): string {
+  if (typeof e === 'string') return e
+  if (e && typeof e === 'object' && 'message' in e) {
+    const m = (e as { message?: unknown }).message
+    if (typeof m === 'string') return m
+  }
+  return ''
+}
+
 // True once at least one scan has finished, so the panel can distinguish
 // "no scan yet" from "scanned and found nothing".
 const hasScanned = ref(false)
@@ -39,6 +47,9 @@ export function useWifiDirect() {
     try {
       supported.value = await SettingsService.WifiDirectSupported()
     } catch {
+      // probed stays true on purpose: one failed probe would otherwise re-run
+      // on every panel open. Wi-Fi Direct is opt-in and the LAN list still
+      // works without it, so the panel simply stays hidden for this session.
       supported.value = false
     }
   }
@@ -50,13 +61,13 @@ export function useWifiDirect() {
     try {
       const found = await DiscoveryService.WifiDirectPeers()
       peers.value = found || []
-    } catch (e: any) {
+    } catch (e: unknown) {
       peers.value = []
-      const msg: string = e?.message || String(e)
+      const msg = messageOf(e)
       if (isUnsupported(msg)) {
-        toast("Wi-Fi Direct isn't available on this device / link", 'error')
+        toast("Wi-Fi Direct isn't available on this device or link.", 'error')
       } else {
-        toast(msg || 'Wi-Fi Direct scan failed', 'error')
+        toast(msg ? `Could not scan for Wi-Fi Direct peers: ${msg}` : 'Could not scan for Wi-Fi Direct peers. Try again.', 'error')
       }
     } finally {
       scanning.value = false
@@ -84,8 +95,8 @@ export function useWifiDirect() {
       if (selectedId.value !== peer.id) select(peer.id)
       peers.value = []
       toast('Wi-Fi Direct link is up', 'success')
-    } catch (e: any) {
-      const msg: string = e?.message || String(e)
+    } catch (e: unknown) {
+      const msg = messageOf(e)
       if (msg.toLowerCase().includes('group owner')) {
         // Link formed, but as group owner our peer's address is only known
         // once it connects to us. The usual LAN beacons flow across the fresh
@@ -93,11 +104,11 @@ export function useWifiDirect() {
         // group alive and offer a disconnect so it can still be torn down.
         ownerId.value = peer.id
         ownerNotice.value = true
-        refresh().catch(() => {})
+        void refresh()
       } else if (isUnsupported(msg)) {
-        toast("Wi-Fi Direct isn't available on this device / link", 'error')
+        toast("Wi-Fi Direct isn't available on this device or link.", 'error')
       } else {
-        toast(msg || 'Wi-Fi Direct connection failed', 'error')
+        toast(msg ? `Could not connect over Wi-Fi Direct: ${msg}` : 'Could not connect over Wi-Fi Direct. Try again.', 'error')
       }
     } finally {
       connectingId.value = null
@@ -110,7 +121,8 @@ export function useWifiDirect() {
     try {
       await DiscoveryService.DisconnectWifiDirect(id)
     } catch {
-      // best-effort teardown
+      // Best-effort teardown: the group goes away on its own when the peer
+      // stops responding, so a failed disconnect is not worth a toast.
     }
     if (connectedId.value === id) connectedId.value = null
     if (ownerId.value === id) {
