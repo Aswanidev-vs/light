@@ -1,6 +1,5 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@config "../../tailwind.config.js";
 
 @layer base {
   :root {
@@ -26,10 +25,8 @@
   }
 
   body {
+    @apply bg-ink font-sans text-content;
     margin: 0;
-    font-family: theme('fontFamily.sans');
-    background: theme('colors.ink.DEFAULT');
-    color: theme('colors.content.DEFAULT');
     overflow: hidden;
     overscroll-behavior: none;
   }
@@ -40,7 +37,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid theme('colors.accent.DEFAULT');
+    outline: 2px solid #f0a500;
     outline-offset: 2px;
   }
 }
@@ -54,7 +51,7 @@
   .app-shell {
     height: 100%;
     min-height: 100%;
-    background-color: theme('colors.ink.deep');
+    background-color: #080807;
   }
 
   @supports (height: 100svh) {
@@ -102,27 +99,34 @@
   }
 
   .field-input {
-    @apply min-h-11 w-full rounded-md border border-line bg-surface-0 px-3 text-sm text-content placeholder:text-content-faint focus:border-accent/70 focus:outline-none focus:ring-2 focus:ring-accent/15;
+    @apply min-h-11 w-full rounded-md border border-line bg-surface-0 px-3 text-sm text-content placeholder:text-content-faint focus:border-accent/70 focus:outline-hidden focus:ring-2 focus:ring-accent/15;
   }
 
-  .btn {
-    @apply no-drag inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-fast ease-base disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10;
+  /* Shared button base for every variant. A selector list instead of
+     `@apply btn` because Tailwind v4 only applies real utilities. */
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-quiet,
+  .btn-danger-quiet {
+    --wails-draggable: no-drag;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-fast ease-base disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-10;
   }
 
   .btn-primary {
-    @apply btn bg-accent text-accent-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-accent-hover;
+    @apply bg-accent text-accent-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-accent-hover;
   }
 
   .btn-secondary {
-    @apply btn border border-line bg-surface-2 text-content shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-surface-3;
+    @apply border border-line bg-surface-2 text-content shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:bg-surface-3;
   }
 
   .btn-quiet {
-    @apply btn text-content-muted hover:bg-surface-2 hover:text-content;
+    @apply text-content-muted hover:bg-surface-2 hover:text-content;
   }
 
   .btn-danger-quiet {
-    @apply btn text-content-muted hover:bg-surface-2 hover:text-danger;
+    @apply text-content-muted hover:bg-surface-2 hover:text-danger;
   }
 
   .toggle {
@@ -142,7 +146,8 @@
   }
 
   .nav-item {
-    @apply no-drag relative flex min-h-9 items-center gap-3 rounded-md px-3 text-sm text-content-muted transition-colors duration-fast ease-base hover:bg-surface-2 hover:text-content;
+    --wails-draggable: no-drag;
+    @apply relative flex min-h-9 items-center gap-3 rounded-md px-3 text-sm text-content-muted transition-colors duration-fast ease-base hover:bg-surface-2 hover:text-content;
   }
 
   .nav-item--active {
@@ -159,11 +164,12 @@
     width: 2px;
     transform: translateY(-50%);
     border-radius: 999px;
-    background-color: theme('colors.accent.DEFAULT');
+    background-color: #f0a500;
   }
 
   .nav-item-mobile {
-    @apply no-drag flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium text-content-muted transition-colors duration-fast ease-base;
+    --wails-draggable: no-drag;
+    @apply flex min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-medium text-content-muted transition-colors duration-fast ease-base;
   }
 
   .nav-item-mobile--active {
