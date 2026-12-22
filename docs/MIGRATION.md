@@ -4,7 +4,7 @@
 
 Existing functionality (preserved):
 
-- Go 1.26 + Wails v3 backend with services: settings, discovery, file transfer,
+- Go 1.27.5 + Wails v3 backend with services: settings, discovery, file transfer,
   QR pairing, transfer manager, updater.
 - Vue 3 + TypeScript + Vite 8 + Tailwind CSS 4 frontend.
 - UDP beacon discovery, QR/code pairing, TCP/QUIC transfer engine, pause/resume/

@@ -1,6 +1,6 @@
 module light
 
-go 1.26.0
+go 1.27.5
 
 require (
 	github.com/go-ole/go-ole v1.3.0
