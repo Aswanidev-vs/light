@@ -18,6 +18,7 @@ const categoryId = ref(f.categories.value[0]?.id || 'other')
 const date = ref(new Date().toISOString().slice(0, 10))
 
 // Budget form
+const budgetPeriod = ref<'monthly' | 'weekly'>('monthly')
 const budgetLimit = ref<number | null>(null)
 const budgetCategory = ref<string>('')
 
@@ -40,7 +41,7 @@ function addExpense() {
 }
 
 function setBudget() {
-  f.setBudget(month.value, budgetCategory.value || null, Number(budgetLimit.value))
+  f.setBudget(budgetPeriod.value, budgetCategory.value || null, Number(budgetLimit.value))
   budgetLimit.value = null
 }
 
@@ -60,7 +61,7 @@ function addSavings() {
 
 const monthExpenses = computed(() => f.expenses.value.filter((e) => e.date.slice(0, 7) === month.value))
 const spentThisMonth = computed(() => monthExpenses.value.reduce((n, e) => n + e.amount, 0))
-const overallBudget = computed(() => f.budgets.value.find((b) => b.month === month.value && b.categoryId === null)?.limit ?? 0)
+const overallBudget = computed(() => f.overallBudget('monthly'))
 const budgetLeft = computed(() => overallBudget.value - spentThisMonth.value)
 const netLent = computed(() =>
   f.debts.value.reduce((n, d) => n + (d.type === 'lent' ? 1 : -1) * (d.principal - d.paid), 0),
@@ -76,6 +77,20 @@ const barData = computed(() => {
     out.push({ month: key, amount: f.monthTotals.value[key] || 0 })
   }
   return out
+})
+
+const expenseGuardrail = computed(() => {
+  const amt = Number(amount.value)
+  if (!title.value.trim() || !Number.isFinite(amt) || amt <= 0) return ''
+  const key = month.value
+  const overallLimit = overallBudget.value
+  const overallSpent = spentThisMonth.value
+  const overallState = overallLimit ? f.budgetState(overallSpent + amt, overallLimit) : 'healthy'
+  const catBudget = f.budgets.value.find((b) => b.period === 'monthly' && b.key === key && b.categoryId === categoryId.value)
+  const catState = catBudget ? f.budgetState(f.periodSpent('monthly', key, categoryId.value) + amt, catBudget.limit) : 'healthy'
+  if (overallState === 'exceeded' || catState === 'exceeded') return 'This expense will exceed your budget.'
+  if (overallState === 'warning' || catState === 'warning') return 'This expense will push your budget into warning.'
+  return ''
 })
 
 const tabs: { id: Tab; label: string }[] = [
@@ -108,12 +123,27 @@ const tabs: { id: Tab; label: string }[] = [
           <p class="num mt-1 text-2xl" :class="budgetLeft < 0 ? 'text-danger' : 'text-content'">{{ overallBudget ? budgetLeft.toFixed(2) : '—' }}</p>
         </div>
         <div class="card p-4">
-          <p class="meta">Net lent</p>
-          <p class="num mt-1 text-2xl text-content">{{ netLent.toFixed(2) }}</p>
+          <p class="meta">Safe to spend today</p>
+          <p class="num mt-1 text-2xl text-content">{{ f.safeToSpend('monthly').toFixed(2) }}</p>
+          <p class="meta mt-1">{{ f.remainingDays('monthly') }} days left</p>
         </div>
         <div class="card p-4">
           <p class="meta">Saved</p>
           <p class="num mt-1 text-2xl text-content">{{ savingsTotal.toFixed(2) }}</p>
+        </div>
+      </div>
+
+      <div class="card p-4">
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="section-title">Monthly budget</h2>
+          <span class="meta num">{{ spentThisMonth.toFixed(2) }} / {{ overallBudget ? overallBudget.toFixed(2) : '—' }}</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-surface-3">
+          <div
+            class="h-full origin-left rounded-full transition-[transform] duration-base ease-base"
+            :class="f.budgetState(spentThisMonth, overallBudget || 1) === 'exceeded' ? 'bg-danger' : f.budgetState(spentThisMonth, overallBudget || 1) === 'warning' ? 'bg-warn' : 'bg-ok'"
+            :style="{ transform: `scaleX(${overallBudget ? Math.min(1, spentThisMonth / overallBudget) : 0})` }"
+          />
         </div>
       </div>
 
@@ -136,6 +166,26 @@ const tabs: { id: Tab; label: string }[] = [
           </section>
         </div>
         <section class="card p-4">
+          <h2 class="section-title mb-3">Category budgets</h2>
+          <ul v-if="f.budgets.value.filter(b => b.period === 'monthly' && b.key === month && b.categoryId).length" class="flex flex-col gap-3">
+            <li v-for="b in f.budgets.value.filter(b => b.period === 'monthly' && b.key === month && b.categoryId)" :key="b.id">
+              <div class="mb-1 flex items-center justify-between gap-2">
+                <span class="text-sm text-content">{{ f.categories.value.find(c => c.id === b.categoryId)?.name }}</span>
+                <span class="meta num">{{ f.periodSpent('monthly', month, b.categoryId).toFixed(2) }} / {{ b.limit.toFixed(2) }}</span>
+              </div>
+              <div class="h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+                <div
+                  class="h-full origin-left rounded-full transition-[transform] duration-base ease-base"
+                  :class="f.budgetState(f.periodSpent('monthly', month, b.categoryId), b.limit) === 'exceeded' ? 'bg-danger' : f.budgetState(f.periodSpent('monthly', month, b.categoryId), b.limit) === 'warning' ? 'bg-warn' : 'bg-ok'"
+                  :style="{ transform: `scaleX(${Math.min(1, f.periodSpent('monthly', month, b.categoryId) / b.limit)})` }"
+                />
+              </div>
+            </li>
+          </ul>
+          <p v-else class="meta">No category budgets yet.</p>
+        </section>
+
+        <section class="card p-4">
           <div class="mb-3 flex items-center justify-between">
             <h2 class="section-title">Recent expenses</h2>
             <button type="button" class="btn btn-quiet min-h-8 px-2 text-meta" @click="tab = 'expenses'">Manage →</button>
@@ -150,6 +200,11 @@ const tabs: { id: Tab; label: string }[] = [
           </ul>
           <p v-else class="meta">No expenses this month.</p>
         </section>
+      </div>
+
+      <div v-if="tab === 'expenses' && expenseGuardrail" class="card flex items-center gap-2 border-warn/40 p-3 text-sm text-warn">
+        <Icon name="warning" :size="16" />
+        <span>{{ expenseGuardrail }}</span>
       </div>
 
       <!-- Expenses -->
@@ -190,29 +245,38 @@ const tabs: { id: Tab; label: string }[] = [
       </ul>
 
       <!-- Budgets -->
-      <form v-if="tab === 'budgets'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="setBudget">
-        <div class="flex-1">
-          <label class="field-label" for="b-cat">Scope</label>
-          <select id="b-cat" v-model="budgetCategory" class="field-input">
-            <option value="">Overall monthly</option>
-            <option v-for="c in f.categories.value" :key="c.id" :value="c.id">{{ c.name }}</option>
-          </select>
+      <form v-if="tab === 'budgets'" class="card flex flex-col gap-3 p-4" @submit.prevent="setBudget">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label class="field-label" for="b-period">Period</label>
+            <select id="b-period" v-model="budgetPeriod" class="field-input">
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="b-cat">Scope</label>
+            <select id="b-cat" v-model="budgetCategory" class="field-input">
+              <option value="">Overall</option>
+              <option v-for="c in f.categories.value" :key="c.id" :value="c.id">{{ c.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="b-limit">Limit</label>
+            <input id="b-limit" v-model.number="budgetLimit" type="number" step="0.01" class="field-input num" />
+          </div>
         </div>
-        <div class="sm:w-40">
-          <label class="field-label" for="b-limit">Limit</label>
-          <input id="b-limit" v-model.number="budgetLimit" type="number" step="0.01" class="field-input num" />
-        </div>
-        <button type="submit" class="btn btn-primary text-sm">Set budget</button>
+        <button type="submit" class="btn btn-primary self-start text-sm">Set budget</button>
       </form>
       <ul v-if="tab === 'budgets'" class="flex flex-col gap-2">
-        <li v-for="b in f.budgets.value.filter(b => b.month === month)" :key="b.id" class="card p-4">
+        <li v-for="b in f.budgets.value.filter(b => b.period === budgetPeriod && b.key === f.currentPeriodKey(budgetPeriod))" :key="b.id" class="card p-4">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-sm font-medium text-content">{{ b.categoryId ? f.categories.value.find(c => c.id === b.categoryId)?.name : 'Overall' }}</p>
+            <p class="text-sm font-medium text-content">{{ b.categoryId ? f.categories.value.find(c => c.id === b.categoryId)?.name : 'Overall' }} <span class="meta">({{ b.period }})</span></p>
             <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeBudget(b.id)"><Icon name="close" :size="16" /></button>
           </div>
-          <p class="meta num mt-1">{{ (b.categoryId ? f.categoryTotals(month).find(c => c.id === b.categoryId)?.amount || 0 : spentThisMonth).toFixed(2) }} / {{ b.limit.toFixed(2) }}</p>
+          <p class="meta num mt-1">{{ (b.categoryId ? f.periodSpent(b.period, b.key, b.categoryId) : f.periodSpent(b.period, b.key, null)).toFixed(2) }} / {{ b.limit.toFixed(2) }}</p>
           <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
-            <div class="h-full origin-left rounded-full transition-[transform] duration-base ease-base" :class="((b.categoryId ? f.categoryTotals(month).find(c => c.id === b.categoryId)?.amount || 0 : spentThisMonth) > b.limit) ? 'bg-danger' : 'bg-accent'" :style="{ transform: `scaleX(${Math.min(1, ((b.categoryId ? f.categoryTotals(month).find(c => c.id === b.categoryId)?.amount || 0 : spentThisMonth)) / b.limit)})` }" />
+            <div class="h-full origin-left rounded-full transition-[transform] duration-base ease-base" :class="f.budgetState(b.categoryId ? f.periodSpent(b.period, b.key, b.categoryId) : f.periodSpent(b.period, b.key, null), b.limit) === 'exceeded' ? 'bg-danger' : f.budgetState(b.categoryId ? f.periodSpent(b.period, b.key, b.categoryId) : f.periodSpent(b.period, b.key, null), b.limit) === 'warning' ? 'bg-warn' : 'bg-ok'" :style="{ transform: `scaleX(${Math.min(1, (b.categoryId ? f.periodSpent(b.period, b.key, b.categoryId) : f.periodSpent(b.period, b.key, null)) / b.limit)})` }" />
           </div>
         </li>
       </ul>
