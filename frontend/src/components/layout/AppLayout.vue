@@ -16,22 +16,14 @@ const searchInput = ref<HTMLInputElement | null>(null)
 const nav: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/finance', label: 'Finance', icon: 'wallet' },
-  { to: '/goals', label: 'Goals', icon: 'target' },
-  { to: '/monitoring', label: 'Monitoring', icon: 'activity' },
-  { to: '/assets', label: 'Assets', icon: 'box' },
-  { to: '/lifestyle', label: 'Lifestyle', icon: 'home' },
-  { to: '/developer', label: 'Developer', icon: 'code' },
-  { to: '/tools', label: 'Tools', icon: 'wrench' },
-  { to: '/documents', label: 'Documents', icon: 'folder' },
   { to: '/send', label: 'Sharing', icon: 'send' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
-  { to: '/overview', label: 'About', icon: 'info' },
 ]
 
 const mobileNav: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Home', icon: 'home' },
-  { to: '/tools', label: 'Tools', icon: 'wrench' },
   { to: '/send', label: 'Share', icon: 'send' },
+  { to: '/finance', label: 'Finance', icon: 'wallet' },
   { to: '/settings', label: 'More', icon: 'settings' },
 ]
 
@@ -88,7 +80,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     </aside>
 
     <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-      <!-- Top bar -->
       <header class="drag-region flex min-h-14 shrink-0 items-center gap-3 border-b border-line bg-surface-0 px-4 pb-2 md:px-6 md:pb-0">
         <div class="brand-lockup md:hidden">
           <img src="/logo.png" alt="" class="brand-logo h-7 w-7" />

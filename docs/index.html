@@ -5,8 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="dark" />
   <meta name="description" content="Light is a local-first personal utility platform with file sharing, finance, goals, monitoring, assets and everyday tools." />
-  <title>About Light — Everything in one place</title>
-  <link rel="icon" href="../logo.png" />
+  <title>Light — Everything in one place</title>
+  <link rel="icon" type="image/png" href="favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="../logo.png?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <script src="app.js" defer></script>
 </head>
@@ -16,140 +20,206 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top" aria-label="Light, back to top">
-        <img src="../logo.png" alt="" width="32" height="32" />
+        <img src="../logo.png" alt="" width="28" height="28" />
         <span>Light</span>
       </a>
-      <nav class="topnav" aria-label="Page chapters">
-        <a href="#idea">Idea</a>
+
+      <nav class="topnav" aria-label="Page navigation">
         <a href="#modules">Modules</a>
-        <a href="#architecture">Sharing</a>
+        <a href="#sharing">Sharing</a>
         <a href="#principles">Principles</a>
         <a href="#stack">Stack</a>
       </nav>
-      <span class="topbar-note num">Local-first</span>
+
+      <div class="topbar-actions">
+        <button id="jump-search" class="kbd-trigger" type="button" aria-label="Filter modules (press slash)">
+          <span>Search</span>
+          <kbd>/</kbd>
+        </button>
+        <button id="menu-toggle" class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Toggle menu">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+      <a href="#modules">Modules</a>
+      <a href="#sharing">Sharing</a>
+      <a href="#principles">Principles</a>
+      <a href="#stack">Stack</a>
+    </nav>
   </header>
 
   <main id="main">
+    <!-- Hero -->
     <section id="top" class="hero">
       <div class="wrap hero-grid">
-        <div class="hero-lead">
-          <p class="eyebrow">About the project</p>
-          <h1>Everything in<br />one place.</h1>
-          <p class="deck">
-            Light is a personal utility and life-management platform. Small tools for everyday
-            jobs, plus private file transfer directly between your own devices.
+        <div class="hero-copy">
+          <span class="pill-tag mono">LOCAL-FIRST PLATFORM</span>
+          <h1>Everything in one place.</h1>
+          <p class="hero-deck">
+            A quiet, modular desktop suite for everyday utilities and private peer-to-peer file transfers. No account. No cloud. No daemon.
           </p>
-        </div>
-        <dl class="facts" aria-label="Project at a glance">
-          <div><dt>Modules</dt><dd class="num">10</dd></div>
-          <div><dt>Discovery</dt><dd class="num">UDP 9129</dd></div>
-          <div><dt>Transfer</dt><dd class="num">TCP / QUIC 9120</dd></div>
-          <div><dt>Cloud services</dt><dd class="num">0</dd></div>
-        </dl>
-      </div>
-    </section>
-
-    <section id="idea" class="section">
-      <div class="wrap section-grid">
-        <p class="section-index num">01</p>
-        <div class="section-body">
-          <h2>Small tools, one home</h2>
-          <p>
-            Light began as a private way to move files straight between your own devices. It is now a
-            modular platform: each module solves a practical problem on its own, and a searchable
-            home screen brings them together with favourites, recent tools and reminders.
-          </p>
-          <p>
-            There is no account, no cloud and no background daemon. Module data stays in local
-            storage, and transfers happen peer to peer over the local network.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="modules" class="section">
-      <div class="wrap section-grid">
-        <p class="section-index num">02</p>
-        <div class="section-body">
-          <div class="section-head">
-            <h2>Modules</h2>
-            <label class="filter">
-              <span class="sr-only">Filter modules</span>
-              <input id="module-filter" type="search" placeholder="Filter modules" autocomplete="off" />
-            </label>
+          <div class="hero-actions">
+            <a href="#modules" class="btn-primary">Explore modules</a>
+            <a href="#stack" class="btn-secondary">Build from source</a>
           </div>
-          <ol id="module-list" class="module-list" aria-live="polite"></ol>
-          <p id="module-empty" class="empty" hidden>No module matches that filter.</p>
+        </div>
+
+        <div class="specs-panel" aria-label="Platform specifications">
+          <div class="spec-tile">
+            <span class="spec-label">Modules</span>
+            <strong class="spec-value mono">2</strong>
+            <span class="spec-sub">Focused tools</span>
+          </div>
+          <div class="spec-tile">
+            <span class="spec-label">Discovery</span>
+            <strong class="spec-value mono">UDP 9129</strong>
+            <span class="spec-sub">LAN beacons</span>
+          </div>
+          <div class="spec-tile">
+            <span class="spec-label">Transfer</span>
+            <strong class="spec-value mono">QUIC 9120</strong>
+            <span class="spec-sub">HTTP/3 + TCP fallback</span>
+          </div>
+          <div class="spec-tile">
+            <span class="spec-label">Cloud deps</span>
+            <strong class="spec-value mono">0</strong>
+            <span class="spec-sub">Local storage only</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="architecture" class="section">
-      <div class="wrap section-grid">
-        <p class="section-index num">03</p>
-        <div class="section-body">
-          <h2>How sharing works</h2>
-          <p class="section-intro">
-            The existing Go transfer engine is refined in place rather than replaced. Four steps,
-            all on your network.
+    <!-- Modules Bento Directory -->
+    <section id="modules" class="block">
+      <div class="wrap">
+        <div class="block-head">
+          <div>
+            <h2>Modules</h2>
+            <p class="block-sub">Each module solves one practical job on its own, brought together in a single searchable home.</p>
+          </div>
+          <span id="module-count" class="count-pill mono" aria-live="polite">2 / 2</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="Module categories">
+            <button class="tab is-active" type="button" role="tab" aria-selected="true" data-cat="all">All</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-cat="core">Core</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-cat="personal">Personal</button>
+          </div>
+
+          <label class="search-box">
+            <span class="sr-only">Filter modules</span>
+            <input id="module-filter" type="search" placeholder="Filter modules…" autocomplete="off" />
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+        </div>
+
+        <div id="module-grid" class="module-grid" aria-live="polite"></div>
+        <p id="module-empty" class="empty-state" hidden>No modules match that filter. Press <kbd>Esc</kbd> to clear.</p>
+      </div>
+    </section>
+
+    <!-- Interactive Sharing Pipeline -->
+    <section id="sharing" class="block">
+      <div class="wrap">
+        <div class="block-head">
+          <div>
+            <h2>How sharing works</h2>
+            <p class="block-sub">The Go transfer engine runs peer to peer on your local network in four verified steps.</p>
+          </div>
+        </div>
+
+        <div class="pipeline" role="tablist" aria-label="Transfer stages">
+          <button class="stage is-active" type="button" role="tab" aria-selected="true" data-step="0">
+            <span class="stage-num mono">01</span>
+            <h3>Discover</h3>
+            <p>UDP beacons on port 9129 announce devices on your LAN.</p>
+          </button>
+          <button class="stage" type="button" role="tab" aria-selected="false" data-step="1">
+            <span class="stage-num mono">02</span>
+            <h3>Pair</h3>
+            <p>QR code or six-digit PIN connects peers across subnets.</p>
+          </button>
+          <button class="stage" type="button" role="tab" aria-selected="false" data-step="2">
+            <span class="stage-num mono">03</span>
+            <h3>Transfer</h3>
+            <p>Direct HTTP/3 over QUIC streams with automatic TCP fallback.</p>
+          </button>
+          <button class="stage" type="button" role="tab" aria-selected="false" data-step="3">
+            <span class="stage-num mono">04</span>
+            <h3>Verify</h3>
+            <p>Incoming stream is checked via SHA-256 before writing to disk.</p>
+          </button>
+        </div>
+
+        <div id="stage-detail" class="stage-detail" role="tabpanel" aria-live="polite">
+          <div class="stage-detail-head">
+            <span class="mono" id="stage-detail-tag">STEP 01 · DISCOVERY</span>
+            <span class="mono" id="stage-detail-meta">UDP :9129</span>
+          </div>
+          <p id="stage-detail-body">
+            When Light opens, it broadcasts lightweight presence packets on the local subnet over UDP port 9129. Nearby devices appear immediately without central signaling servers or internet access.
           </p>
-          <ol class="steps">
-            <li>
-              <span class="num">01</span>
-              <h3>Discover</h3>
-              <p>UDP beacons on port 9129 announce each device on the LAN.</p>
-            </li>
-            <li>
-              <span class="num">02</span>
-              <h3>Pair</h3>
-              <p>A QR code or six-digit code reaches peers across subnets.</p>
-            </li>
-            <li>
-              <span class="num">03</span>
-              <h3>Transfer</h3>
-              <p>HTTP/3 over QUIC streams directly, falling back to TCP when needed.</p>
-            </li>
-            <li>
-              <span class="num">04</span>
-              <h3>Verify</h3>
-              <p>SHA-256 is checked on the incoming stream before the file is placed.</p>
-            </li>
-          </ol>
         </div>
       </div>
     </section>
 
-    <section id="principles" class="section">
-      <div class="wrap section-grid">
-        <p class="section-index num">04</p>
-        <div class="section-body">
-          <h2>Principles</h2>
-          <ol class="principles">
-            <li><strong>Local first.</strong> Your devices, your data. Modules work offline.</li>
-            <li><strong>Independent utilities.</strong> Each module earns its place by doing one job well.</li>
-            <li><strong>Improve, don't replace.</strong> The transfer engine is extended with measurable gains.</li>
-            <li><strong>Lightweight.</strong> Few dependencies and no unnecessary background services.</li>
-          </ol>
-          <a class="text-link" href="MIGRATION.md">Read the migration plan</a>
+    <!-- Principles + Stack Bento -->
+    <section id="principles" class="block">
+      <div class="wrap dual-grid">
+        <div class="dual-col">
+          <div class="block-head compact">
+            <h2>Principles</h2>
+          </div>
+          <div class="principles-grid">
+            <article class="principle-card">
+              <span class="mono">01</span>
+              <h3>Local first</h3>
+              <p>Your devices, your data. Every module runs offline with zero telemetry.</p>
+            </article>
+            <article class="principle-card">
+              <span class="mono">02</span>
+              <h3>Independent utilities</h3>
+              <p>Each module earns its place by doing one focused job cleanly.</p>
+            </article>
+            <article class="principle-card">
+              <span class="mono">03</span>
+              <h3>Improve, don't replace</h3>
+              <p>The existing transfer engine is refined in place for measurable gains.</p>
+            </article>
+            <article class="principle-card">
+              <span class="mono">04</span>
+              <h3>Lightweight</h3>
+              <p>Minimal dependencies and no unnecessary background services.</p>
+            </article>
+          </div>
+          <a class="doc-link" href="MIGRATION.md">
+            <span>Read the migration plan</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
-      </div>
-    </section>
 
-    <section id="stack" class="section">
-      <div class="wrap section-grid">
-        <p class="section-index num">05</p>
-        <div class="section-body">
-          <h2>Tech stack</h2>
-          <dl class="stack">
-            <div><dt>Backend</dt><dd>Go 1.26 · Wails v3</dd></div>
-            <div><dt>Frontend</dt><dd>Vue 3 · TypeScript · Vite 8 · Tailwind CSS 4</dd></div>
-            <div><dt>Package manager</dt><dd>Bun</dd></div>
-            <div><dt>Storage</dt><dd>JSON config and history · localStorage for modules</dd></div>
+        <div id="stack" class="dual-col">
+          <div class="block-head compact">
+            <h2>Tech stack</h2>
+          </div>
+          <dl class="stack-panel">
+            <div><dt>Backend</dt><dd class="mono">Go 1.26 · Wails v3</dd></div>
+            <div><dt>Frontend</dt><dd class="mono">Vue 3 · TypeScript · Vite 8</dd></div>
+            <div><dt>Styling</dt><dd class="mono">Tailwind CSS 4</dd></div>
+            <div><dt>Package manager</dt><dd class="mono">Bun</dd></div>
+            <div><dt>Storage</dt><dd>JSON config &amp; history · localStorage</dd></div>
           </dl>
-          <div class="commands">
-            <button id="copy-build" type="button" class="btn">Copy build commands</button>
-            <code id="build-commands">bun install&#10;bun run build&#10;wails3 build</code>
+
+          <div class="terminal-card">
+            <div class="terminal-bar">
+              <span class="mono">Build from source</span>
+              <button id="copy-build" type="button" class="btn-copy">Copy</button>
+            </div>
+            <pre><code id="build-commands">bun install&#10;bun run build&#10;wails3 build</code></pre>
             <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
           </div>
         </div>
@@ -159,9 +229,16 @@
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <img src="../logo.png" alt="" width="24" height="24" />
-      <span>Light — everything in one place.</span>
-      <span class="meta">MIT licensed</span>
+      <div class="footer-brand">
+        <img src="../logo.png" alt="" width="20" height="20" />
+        <span>Light</span>
+        <span class="footer-sep">·</span>
+        <span class="footer-note">Everything in one place.</span>
+      </div>
+      <div class="footer-links">
+        <a href="MIGRATION.md">Migration plan</a>
+        <span class="mono">MIT License</span>
+      </div>
     </div>
   </footer>
 </body>

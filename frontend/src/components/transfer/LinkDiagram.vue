@@ -14,16 +14,16 @@
       y1="44"
       x2="194"
       y2="44"
-      stroke="#8b897f"
+      stroke="#8d8d8d"
       stroke-opacity="0.32"
       stroke-width="1.5"
       stroke-linecap="round"
     />
     <!-- the single accent tick at the link midpoint -->
-    <line x1="112" y1="44" x2="128" y2="44" stroke="#f0a500" stroke-width="1.5" stroke-linecap="round" />
+    <line x1="112" y1="44" x2="128" y2="44" stroke="#f2f2f2" stroke-width="1.5" stroke-linecap="round" />
     <!-- this device -->
-    <rect x="18" y="30" width="28" height="28" rx="6" stroke="#8b897f" stroke-opacity="0.7" stroke-width="1.5" />
-    <rect x="26" y="38" width="12" height="12" rx="2" stroke="#8b897f" stroke-opacity="0.4" stroke-width="1.5" />
+    <rect x="18" y="30" width="28" height="28" rx="6" stroke="#8d8d8d" stroke-opacity="0.7" stroke-width="1.5" />
+    <rect x="26" y="38" width="12" height="12" rx="2" stroke="#8d8d8d" stroke-opacity="0.4" stroke-width="1.5" />
     <!-- peer: dashed until a device answers on the other end -->
     <rect
       x="194"
@@ -31,7 +31,7 @@
       width="28"
       height="28"
       rx="6"
-      stroke="#8b897f"
+      stroke="#8d8d8d"
       stroke-opacity="0.7"
       stroke-width="1.5"
       stroke-dasharray="4 4"

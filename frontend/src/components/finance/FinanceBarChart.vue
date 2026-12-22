@@ -16,7 +16,7 @@ const bars = computed(() =>
 <template>
   <svg viewBox="0 0 320 170" class="h-40 w-full" role="img" aria-label="Monthly spending">
     <title>Monthly spending</title>
-    <line v-for="y in [25, 65, 105, 145]" :key="y" x1="10" :y1="y" x2="310" :y2="y" stroke="rgba(255,232,205,0.10)" stroke-width="1" />
+    <line v-for="y in [25, 65, 105, 145]" :key="y" x1="10" :y1="y" x2="310" :y2="y" stroke="rgba(255,255,255,0.10)" stroke-width="1" />
     <g v-for="(b, i) in bars" :key="b.month">
       <rect
         :x="18 + i * 50"
@@ -24,10 +24,10 @@ const bars = computed(() =>
         width="26"
         :height="Math.max(2, b.h)"
         rx="4"
-        fill="#f2a03d"
+        fill="#f2f2f2"
         :opacity="0.55 + (i / Math.max(1, bars.length - 1)) * 0.45"
       />
-      <text :x="31 + i * 50" y="162" text-anchor="middle" fill="#9a8877" font-size="10">{{ b.label }}</text>
+      <text :x="31 + i * 50" y="162" text-anchor="middle" fill="#8d8d8d" font-size="10">{{ b.label }}</text>
     </g>
   </svg>
 </template>

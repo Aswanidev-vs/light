@@ -6,6 +6,13 @@
 
 **Everything in one place.**
 
+### Modules
+
+- **Sharing** — high-speed, private, cross-platform device-to-device file transfer.
+- **Finance** — local expense tracking, budgets, debts and savings.
+
+All other utilities were removed to keep Light focused on these two jobs.
+
 ![Go](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)
 ![Wails](https://img.shields.io/badge/wails-v3-FF5E1A)
 ![Vue](https://img.shields.io/badge/vue-3-42b883?logo=vue.js)

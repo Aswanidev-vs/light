@@ -21,32 +21,33 @@ is binding for all work on `frontend/src`.
 
 ## Palette (tokens retuned; names kept from the existing theme)
 
-The amber accent is the existing brand colour (logo + icon) and stays. The neutral
-ramp loses its green bias and becomes a warm graphite.
+The interface is intentionally monochrome: near-black surfaces, white primary type,
+and grayscale emphasis. The existing logo is treated as a brand asset and rendered
+in grayscale so it does not reintroduce an accent colour.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `ink.deep` | `#080807` | app background / main content well |
-| `ink` | `#0d0d0b` | page background |
-| `surface.0` | `#131311` | sidebar, wells, inputs |
-| `surface.1` | `#191917` | cards, panels, rows |
-| `surface.2` | `#22211d` | raised / hover / selected row |
-| `surface.3` | `#2c2a24` | pressed, tracks |
-| `line` | `rgba(236,235,228,0.09)` | hairline borders |
-| `line.strong` | `rgba(236,235,228,0.16)` | selected row border, dashed zones |
-| `content` | `#ecebe4` | primary text |
-| `content.muted` | `#a5a399` | secondary text, body-muted, icons |
-| `content.faint` | `#8b897f` | meta, captions (≥4.5:1 on every surface) |
-| `accent` | `#f0a500` | primary action, active link, key figure only |
-| `accent.soft` | `rgba(240,165,0,0.12)` | rare subtle wash (do not use as a border glow) |
-| `accent.hover` | `#ffb31f` | hover on accent fills |
-| `accent.ink` | `#141310` | text on accent |
-| `ok` | `#4cc38a` | complete / online |
-| `warn` | `#e3b341` | caution text |
-| `danger` | `#e5484d` | failure, destructive |
+| `ink.deep` | `#080808` | app background / main content well |
+| `ink` | `#101010` | page background |
+| `surface.0` | `#111111` | sidebar, wells, inputs |
+| `surface.1` | `#181818` | cards, panels, rows |
+| `surface.2` | `#222222` | raised / hover / selected row |
+| `surface.3` | `#2c2c2c` | pressed, tracks |
+| `line` | `rgba(255,255,255,0.10)` | hairline borders |
+| `line.strong` | `rgba(255,255,255,0.20)` | selected row border, dashed zones |
+| `content` | `#f2f2f2` | primary text |
+| `content.muted` | `#b6b6b6` | secondary text, body-muted, icons |
+| `content.faint` | `#8d8d8d` | meta, captions |
+| `accent` | `#f2f2f2` | primary action, active link, key figure only |
+| `accent.soft` | `rgba(255,255,255,0.10)` | rare subtle wash (do not use as a border glow) |
+| `accent.hover` | `#ffffff` | hover on accent fills |
+| `accent.ink` | `#0b0b0b` | text on accent |
+| `ok` | `#d8d8d8` | complete / online |
+| `warn` | `#b8b8b8` | caution text |
+| `danger` | `#ffffff` | failure, destructive |
 
 **Banned in code:** `accent.glow`, `.glass`, backdrop blur, any `gradient-*`,
-`radial-gradient`, coloured shadows (`shadow-[0_…_rgba(240,165,0,…)]`), opacity
+`radial-gradient`, coloured shadows, opacity
 washes used as decoration (`bg-accent/5` on panels), borders tinted with an accent
 or semantic hue (`border-accent/20`, `border-danger/30`).
 
@@ -108,7 +109,7 @@ upload download refresh qrcode search wifi link`) plus `folder`, `chevron-right`
 | `.section-title` | `text-[15px] font-medium text-content` |
 | `.meta` | `text-meta text-content-faint` (mono variant: `.meta .num`) |
 | `.num` | `font-mono tabular-nums` |
-| `.card` | `rounded-xl border border-line bg-surface-1` |
+| `.card` | `rounded-lg border border-line bg-surface-1` |
 | `.field-label` | `mb-2 block text-sm text-content-muted` (sentence case, linked via `for`/`id`) |
 | `.field-input` | `min-h-11 w-full rounded-md border border-line bg-surface-0 px-3 text-sm text-content placeholder:text-content-faint focus:border-accent/70 focus:outline-none focus:ring-2 focus:ring-accent/15` |
 | `.btn` | `inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors duration-fast ease-base` |
@@ -117,7 +118,7 @@ upload download refresh qrcode search wifi link`) plus `folder`, `chevron-right`
 | `.btn-quiet` | `text-content-muted hover:bg-surface-2 hover:text-content` |
 | `.btn-danger-quiet` | `.btn-quiet` with `hover:text-danger` |
 | `.toggle` / `.toggle--on` / `.toggle-thumb` / `.toggle-thumb--on` | 44×24 track, 20px thumb, on = accent fill |
-| `.nav-item` / `.nav-item--active` | sidebar rows (36px, `rounded-md`); active = `bg-surface-2 text-content` + 2px accent bar |
+| `.nav-item` / `.nav-item--active` | sidebar rows (36px, `rounded-md`); active = `bg-surface-2 text-content` + full neutral boundary |
 | `.nav-item-mobile` / `.nav-item-mobile--active` | 19px label mirrored? no: 11px label, active = `text-accent` |
 | `.mobile-nav`, `.mobile-header`, `.drag-region`, `.no-drag`, `.brand-lockup`, `.brand-logo` | keep names, restyle per brief |
 | `.drop-zone` | plain `bg-surface-0` surface (no gradient) |
@@ -144,7 +145,7 @@ Empty states invite the next action. Never invent numbers or claims.
 - **Send.** Left pane (`w-80` at md+, full width mobile, `surface-0` + hairline):
   the `Send` page title, meta "Devices nearby · N", refresh + Pair buttons, device
   rows (56px, icon box, name, mono address, status dot; selected = `surface-2` +
-  `border-line-strong` + 2px accent left bar), Wi-Fi Direct panel below (quiet
+  `border-line-strong` + full neutral boundary), Wi-Fi Direct panel below (quiet
   panel, no uppercase header). Right pane: device header (back on mobile, icon,
   name, mono address) then: a **Choose files** drop zone (a real `<button>`,
   dashed `border-line-strong`, `rounded-xl`, hover accent border — no drag handlers,
@@ -205,5 +206,5 @@ Empty states invite the next action. Never invent numbers or claims.
 Dial 2 (operated app chrome stays quiet; the rich moment is the live transfer
 instrument). Bold bet: the link line as the one signature element, replacing every
 kicker, pill and glow. Assumption: dark-only stays (the product has no light theme
-yet); amber stays as brand. Open to push: the link-line diagram could be dropped
+yet); the monochrome system stays quiet and functional. Open to push: the link-line diagram could be dropped
 for a plainer empty state if it reads as decoration at small sizes.

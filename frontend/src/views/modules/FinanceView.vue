@@ -137,7 +137,7 @@ const tabs: { id: Tab; label: string }[] = [
           </div>
           <ul v-if="monthExpenses.length" class="flex flex-col gap-2">
             <li v-for="e in monthExpenses.slice(0, 6)" :key="e.id" class="flex items-center gap-3">
-              <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#9a8877' }" />
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#929292' }" />
               <span class="min-w-0 flex-1 truncate text-sm text-content">{{ e.title }}</span>
               <span class="meta num">{{ e.date }}</span>
               <span class="num text-sm text-content">{{ e.amount.toFixed(2) }}</span>
@@ -172,7 +172,7 @@ const tabs: { id: Tab; label: string }[] = [
 
       <ul v-if="tab === 'expenses'" class="flex flex-col gap-2">
         <li v-for="e in f.expenses.value" :key="e.id" class="card flex items-center gap-3 p-3">
-          <span class="h-3 w-3 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#9a8877' }" />
+          <span class="h-3 w-3 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#929292' }" />
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium text-content">{{ e.title }}</p>
             <p class="meta">{{ f.categories.value.find(c => c.id === e.categoryId)?.name }} · {{ e.date }}</p>

@@ -37,7 +37,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #f2a03d;
+    outline: 2px solid #f2f2f2;
     outline-offset: 2px;
   }
 }
@@ -51,7 +51,7 @@
   .app-shell {
     height: 100%;
     min-height: 100%;
-    background-color: #100c09;
+    background-color: #080808;
   }
 
   @supports (height: 100svh) {
@@ -91,7 +91,7 @@
   }
 
   .card {
-    @apply rounded-xl border border-line bg-surface-1;
+    @apply rounded-lg border border-line bg-surface-1;
   }
 
   .field-label {
@@ -147,24 +147,11 @@
 
   .nav-item {
     --wails-draggable: no-drag;
-    @apply relative flex min-h-9 items-center gap-3 rounded-md px-3 text-sm text-content-muted transition-colors duration-fast ease-base hover:bg-surface-2 hover:text-content;
+    @apply relative flex min-h-9 items-center gap-3 rounded-md border border-transparent px-3 text-sm text-content-muted transition-colors duration-fast ease-base hover:bg-surface-2 hover:text-content;
   }
 
   .nav-item--active {
-    @apply bg-surface-2 text-content;
-  }
-
-  /* Active marker: 2px accent bar on the row's leading edge. */
-  .nav-item--active::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 50%;
-    height: 1rem;
-    width: 2px;
-    transform: translateY(-50%);
-    border-radius: 999px;
-    background-color: #f0a500;
+    @apply border-line-strong bg-surface-2 text-content;
   }
 
   .nav-item-mobile {
@@ -194,6 +181,7 @@
 
   .brand-logo {
     @apply h-8 w-8 shrink-0 rounded-md object-cover ring-1 ring-line;
+    filter: grayscale(1) brightness(1.2);
   }
 
   .drop-zone {
@@ -213,7 +201,7 @@
   height: 6px;
 }
 *::-webkit-scrollbar-thumb {
-  background: rgba(236, 235, 228, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
 }
 

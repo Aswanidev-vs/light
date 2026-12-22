@@ -21,7 +21,7 @@ const segments = computed(() => {
   <div class="flex flex-wrap items-center gap-6">
     <svg viewBox="0 0 120 120" class="h-32 w-32 shrink-0 -rotate-90" role="img" aria-label="Spending by category">
       <title>Spending by category</title>
-      <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(255,232,205,0.10)" stroke-width="18" />
+      <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="18" />
       <circle
         v-for="s in segments"
         :key="s.name"

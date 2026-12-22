@@ -9,33 +9,33 @@ export default {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#17120e",
-          deep: "#100c09",
+          DEFAULT: "#101010",
+          deep: "#080808",
         },
         surface: {
-          0: "#1b1511",
-          1: "#241c16",
-          2: "#30251d",
-          3: "#3d3025",
+          0: "#111111",
+          1: "#181818",
+          2: "#222222",
+          3: "#2c2c2c",
         },
         line: {
-          DEFAULT: "rgba(255,232,205,0.09)",
-          strong: "rgba(255,232,205,0.18)",
+          DEFAULT: "rgba(255,255,255,0.10)",
+          strong: "rgba(255,255,255,0.20)",
         },
         content: {
-          DEFAULT: "#f5ece1",
-          muted: "#c2b0a0",
-          faint: "#9a8877",
+          DEFAULT: "#f2f2f2",
+          muted: "#b6b6b6",
+          faint: "#8d8d8d",
         },
         accent: {
-          DEFAULT: "#f2a03d",
-          soft: "rgba(242,160,61,0.14)",
-          hover: "#ffb252",
-          ink: "#1b1208",
+          DEFAULT: "#f2f2f2",
+          soft: "rgba(255,255,255,0.10)",
+          hover: "#ffffff",
+          ink: "#0b0b0b",
         },
-        ok: "#6cc98b",
-        warn: "#f0b44c",
-        danger: "#e86a5c",
+        ok: "#d8d8d8",
+        warn: "#b8b8b8",
+        danger: "#ffffff",
       },
       fontFamily: {
         sans: [

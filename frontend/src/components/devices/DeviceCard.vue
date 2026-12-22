@@ -20,11 +20,6 @@ defineEmits<{ (e: 'select', id: string): void }>()
     @click="$emit('select', device.id)"
   >
     <span
-      v-if="selected"
-      aria-hidden="true"
-      class="pointer-events-none absolute left-0 top-1/2 h-8 w-0.5 -translate-y-1/2 bg-accent"
-    />
-    <span
       class="grid h-9 w-9 shrink-0 place-items-center rounded-md text-content-muted"
       :class="selected ? 'bg-surface-3' : 'bg-surface-2'"
     >

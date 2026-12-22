@@ -8,12 +8,12 @@ export interface Debt { id: string; person: string; type: 'lent' | 'borrowed'; p
 export interface SavingsGoal { id: string; name: string; target: number; saved: number; deadline?: string }
 
 const DEFAULT_CATEGORIES: Category[] = [
-  { id: 'food', name: 'Food', color: '#f2a03d' },
-  { id: 'home', name: 'Home', color: '#e86a5c' },
-  { id: 'transport', name: 'Transport', color: '#6cc98b' },
-  { id: 'bills', name: 'Bills', color: '#7ab8f5' },
-  { id: 'fun', name: 'Fun', color: '#c99bf2' },
-  { id: 'other', name: 'Other', color: '#9a8877' },
+  { id: 'food', name: 'Food', color: '#f2f2f2' },
+  { id: 'home', name: 'Home', color: '#d2d2d2' },
+  { id: 'transport', name: 'Transport', color: '#b2b2b2' },
+  { id: 'bills', name: 'Bills', color: '#929292' },
+  { id: 'fun', name: 'Fun', color: '#727272' },
+  { id: 'other', name: 'Other', color: '#525252' },
 ]
 
 function migrateExpenses(raw: any[], categories: Category[]): Expense[] {
@@ -22,7 +22,7 @@ function migrateExpenses(raw: any[], categories: Category[]): Expense[] {
     const name = typeof e?.category === 'string' ? e.category : 'Other'
     let cat = categories.find((c) => c.name.toLowerCase() === name.toLowerCase())
     if (!cat) {
-      cat = { id: crypto.randomUUID(), name, color: '#9a8877' }
+      cat = { id: crypto.randomUUID(), name, color: '#929292' }
       categories.push(cat)
     }
     return {
