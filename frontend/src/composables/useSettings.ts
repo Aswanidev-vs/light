@@ -17,7 +17,7 @@ const settings = ref<Settings>({
   enableEncryption: false,
   // Matches the backend default: QUIC is preferred and the client falls back
   // to TCP automatically when UDP is unavailable.
-  transportMode: 'quic',
+  transportMode: 'tcp',
   wifiDirect: false,
 })
 

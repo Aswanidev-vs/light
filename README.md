@@ -66,11 +66,11 @@ See [docs/FEATURES.md](docs/FEATURES.md) for the complete current feature invent
 
 ## HTTP/3 (QUIC) transport
 
-QUIC is the default transport: outgoing transfers probe the peer's HTTP/3
-`/api/capabilities` endpoint on the transfer port and fall back to TCP
-before `/api/prepare` or any file body is sent when the peer does not
-support QUIC or UDP is unavailable. Set the transport setting to `tcp` to
-opt out; QUIC senders detect that and use plain TCP for such peers.
+TCP is the default transport: it measured ~20x faster than QUIC on the local
+benchmark. QUIC remains available as an opt-in setting. When QUIC is enabled,
+outgoing transfers probe the peer's HTTP/3 `/api/capabilities` endpoint on the
+transfer port and fall back to TCP before `/api/prepare` or any file body is
+sent when the peer does not support QUIC or UDP is unavailable.
 
 QUIC mode uses an ephemeral self-signed certificate: traffic is encrypted,
 but peer identity is not authenticated yet.

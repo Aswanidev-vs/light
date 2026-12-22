@@ -117,10 +117,9 @@ func (s *SettingsService) load() {
 		s.cfg.Theme = "dark"
 	}
 	if s.cfg.TransportMode == "" {
-		// QUIC (HTTP/3) is the default: multiple streams multiplex over one
-		// connection and the client probes + falls back to TCP automatically
-		// when the peer does not support it, so interop is safe.
-		s.cfg.TransportMode = "quic"
+		// TCP is ~20x faster than QUIC on the local benchmark
+		// (transport_bench_test.go); QUIC stays opt-in via settings.
+		s.cfg.TransportMode = "tcp"
 	} else {
 		s.cfg.TransportMode = normalizeTransportMode(s.cfg.TransportMode)
 	}
