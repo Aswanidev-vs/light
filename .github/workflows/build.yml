@@ -109,6 +109,10 @@ jobs:
         env:
           CGO_ENABLED: "0"
 
+      - name: Regenerate Windows icon
+        run: wails3 generate icons -input build/appicon.png -windowsfilename build/windows/icon.ico -macfilename build/darwin/icons.icns
+        shell: bash
+
       - name: Generate Windows syso
         run: wails3 generate syso -arch amd64 -icon build/windows/icon.ico -manifest build/windows/wails.exe.manifest -info build/windows/info.json -out wails_windows_amd64.syso
         shell: bash
@@ -266,7 +270,7 @@ jobs:
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev imagemagick
 
       - name: Cache Wails CLI
         id: cache-wails
@@ -351,6 +355,16 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "Version: $VERSION"
+
+      - name: Regenerate Android launcher icons
+        shell: bash
+        run: |
+          set -euo pipefail
+          for spec in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d="${spec%%:*}"; s="${spec##*:}"
+            magick logo.png -resize "${s}x${s}" "build/android/app/src/main/res/mipmap-$d/ic_launcher.png"
+            magick logo.png -resize "${s}x${s}" "build/android/app/src/main/res/mipmap-$d/ic_launcher_round.png"
+          done
 
       - name: Build Android APK (fat)
         run: |
