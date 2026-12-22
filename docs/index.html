@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -16,161 +16,150 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top" aria-label="Light, back to top">
-        <img src="../logo.png" alt="" width="36" height="36" />
+        <img src="../logo.png" alt="" width="32" height="32" />
         <span>Light</span>
       </a>
       <nav class="topnav" aria-label="Page chapters">
         <a href="#idea">Idea</a>
         <a href="#modules">Modules</a>
-        <a href="#architecture">Architecture</a>
+        <a href="#architecture">Sharing</a>
         <a href="#principles">Principles</a>
         <a href="#stack">Stack</a>
       </nav>
-      <span class="topbar-note num">Local-first · Offline ready</span>
+      <span class="topbar-note num">Local-first</span>
     </div>
   </header>
 
   <main id="main">
     <section id="top" class="hero">
-      <div class="hero-scene" aria-hidden="true">
-        <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <radialGradient id="dusk-sun" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffe2a8" stop-opacity="0.95" />
-              <stop offset="100%" stop-color="#f2a03d" stop-opacity="0" />
-            </radialGradient>
-          </defs>
-          <circle cx="830" cy="205" r="150" fill="url(#dusk-sun)" />
-          <circle cx="830" cy="205" r="46" fill="#ffd792" opacity="0.92" />
-          <path d="M0 270 Q180 205 360 248 T720 232 T1000 252 T1200 220 L1200 420 L0 420Z" fill="#5a3522" opacity="0.72" />
-          <path d="M0 315 Q240 280 470 305 T900 292 T1200 310 L1200 420 L0 420Z" fill="#2d1b12" />
-          <g fill="#160e0a">
-            <path d="M940 295 L1010 235 L1080 295 Z" />
-            <rect x="962" y="288" width="96" height="62" />
-            <rect x="986" y="302" width="14" height="16" fill="#f2a03d" opacity="0.85" />
-            <rect x="1020" y="302" width="14" height="16" fill="#f2a03d" opacity="0.85" />
-          </g>
-          <path d="M0 355 Q300 338 600 358 T1200 348 L1200 420 L0 420Z" fill="#100c09" />
-        </svg>
-      </div>
-      <div class="hero-inner">
-        <div class="hero-lockup">
-          <img src="../logo.png" alt="Light logo" width="72" height="72" />
-          <span class="divider" aria-hidden="true"></span>
-          <div>
-            <p class="hero-title">Everything in one place.</p>
-            <p class="hero-sub">A personal utility and life-management platform.</p>
-          </div>
+      <div class="wrap hero-grid">
+        <div class="hero-lead">
+          <p class="eyebrow">About the project</p>
+          <h1>Everything in<br />one place.</h1>
+          <p class="deck">
+            Light is a personal utility and life-management platform. Small tools for everyday
+            jobs, plus private file transfer directly between your own devices.
+          </p>
         </div>
+        <dl class="facts" aria-label="Project at a glance">
+          <div><dt>Modules</dt><dd class="num">10</dd></div>
+          <div><dt>Discovery</dt><dd class="num">UDP 9129</dd></div>
+          <div><dt>Transfer</dt><dd class="num">TCP / QUIC 9120</dd></div>
+          <div><dt>Cloud services</dt><dd class="num">0</dd></div>
+        </dl>
       </div>
     </section>
 
     <section id="idea" class="section">
-      <div class="section-index num">01</div>
-      <div class="section-body">
-        <h2>Small tools, one home</h2>
-        <p>
-          Light started as a private way to move files straight between your own devices. It is
-          growing into a modular utility platform: each module solves a practical problem on its own,
-          and the home screen brings them together with search, favourites, recent tools and reminders.
-        </p>
-        <p>
-          No account, no cloud, no background daemon. Data stays on your device, and the file transfer
-          engine talks directly to nearby peers over the local network.
-        </p>
-        <div class="metrics" aria-label="Project facts">
-          <div><span class="num">10</span><span>utility modules</span></div>
-          <div><span class="num">9129</span><span>UDP discovery port</span></div>
-          <div><span class="num">9120</span><span>transfer port</span></div>
-          <div><span class="num">0</span><span>cloud services</span></div>
+      <div class="wrap section-grid">
+        <p class="section-index num">01</p>
+        <div class="section-body">
+          <h2>Small tools, one home</h2>
+          <p>
+            Light began as a private way to move files straight between your own devices. It is now a
+            modular platform: each module solves a practical problem on its own, and a searchable
+            home screen brings them together with favourites, recent tools and reminders.
+          </p>
+          <p>
+            There is no account, no cloud and no background daemon. Module data stays in local
+            storage, and transfers happen peer to peer over the local network.
+          </p>
         </div>
       </div>
     </section>
 
     <section id="modules" class="section">
-      <div class="section-index num">02</div>
-      <div class="section-body">
-        <div class="section-head">
-          <h2>Modules</h2>
-          <label class="filter">
-            <span class="sr-only">Filter modules</span>
-            <input id="module-filter" type="search" placeholder="Filter modules" autocomplete="off" />
-          </label>
+      <div class="wrap section-grid">
+        <p class="section-index num">02</p>
+        <div class="section-body">
+          <div class="section-head">
+            <h2>Modules</h2>
+            <label class="filter">
+              <span class="sr-only">Filter modules</span>
+              <input id="module-filter" type="search" placeholder="Filter modules" autocomplete="off" />
+            </label>
+          </div>
+          <ol id="module-list" class="module-list" aria-live="polite"></ol>
+          <p id="module-empty" class="empty" hidden>No module matches that filter.</p>
         </div>
-        <ul id="module-list" class="module-list" aria-live="polite"></ul>
-        <p id="module-empty" class="empty" hidden>No module matches that filter. Try a different word.</p>
       </div>
     </section>
 
     <section id="architecture" class="section">
-      <div class="section-index num">03</div>
-      <div class="section-body">
-        <h2>How sharing works</h2>
-        <p>
-          UDP beacons announce each device on the LAN. Pairing by QR code or six-digit code reaches
-          peers across subnets. Transfers stream over HTTP/3 (QUIC) with automatic TCP fallback,
-          carrying a SHA-256 checksum that the receiver verifies before moving the file into place.
-        </p>
-        <figure class="schematic">
-          <svg viewBox="0 0 760 220" role="img" aria-label="Diagram of Vue frontend calling Go Wails services, which communicate with peer devices via UDP beacons and HTTP transfers">
-            <title>Light sharing architecture</title>
-            <rect x="24" y="24" width="210" height="68" rx="12" class="box" />
-            <text x="44" y="52" class="box-title">Vue 3 frontend</text>
-            <text x="44" y="74" class="box-meta">Wails bindings · events</text>
-            <rect x="274" y="24" width="210" height="68" rx="12" class="box" />
-            <text x="294" y="52" class="box-title">Go services</text>
-            <text x="294" y="74" class="box-meta">Discovery · Transfer · Settings</text>
-            <rect x="524" y="24" width="210" height="68" rx="12" class="box" />
-            <text x="544" y="52" class="box-title">Peer device</text>
-            <text x="544" y="74" class="box-meta">Another Light instance</text>
-            <path d="M234 58 H274" class="link" />
-            <path d="M484 58 H524" class="link active" />
-            <path d="M379 92 V150 H379" class="link" />
-            <rect x="204" y="150" width="350" height="46" rx="10" class="box subtle" />
-            <text x="222" y="178" class="box-meta">UDP 9129 beacons · TCP/QUIC 9120 streaming · SHA-256</text>
-          </svg>
-          <figcaption>The transfer engine is extended in place; module data stays local in JSON and localStorage.</figcaption>
-        </figure>
+      <div class="wrap section-grid">
+        <p class="section-index num">03</p>
+        <div class="section-body">
+          <h2>How sharing works</h2>
+          <p class="section-intro">
+            The existing Go transfer engine is refined in place rather than replaced. Four steps,
+            all on your network.
+          </p>
+          <ol class="steps">
+            <li>
+              <span class="num">01</span>
+              <h3>Discover</h3>
+              <p>UDP beacons on port 9129 announce each device on the LAN.</p>
+            </li>
+            <li>
+              <span class="num">02</span>
+              <h3>Pair</h3>
+              <p>A QR code or six-digit code reaches peers across subnets.</p>
+            </li>
+            <li>
+              <span class="num">03</span>
+              <h3>Transfer</h3>
+              <p>HTTP/3 over QUIC streams directly, falling back to TCP when needed.</p>
+            </li>
+            <li>
+              <span class="num">04</span>
+              <h3>Verify</h3>
+              <p>SHA-256 is checked on the incoming stream before the file is placed.</p>
+            </li>
+          </ol>
+        </div>
       </div>
     </section>
 
     <section id="principles" class="section">
-      <div class="section-index num">04</div>
-      <div class="section-body">
-        <h2>Principles</h2>
-        <ol class="principles">
-          <li><strong>Local first.</strong> Your devices, your data. Modules work offline with local storage.</li>
-          <li><strong>Independent utilities.</strong> Each module earns its place by doing one job well.</li>
-          <li><strong>Improve, don't replace.</strong> The existing Go/Wails transfer engine is refined rather than rewritten.</li>
-          <li><strong>Lightweight.</strong> Few dependencies, no unnecessary background services, native APIs only when they matter.</li>
-        </ol>
-        <a class="text-link" href="MIGRATION.md">Read the migration plan</a>
+      <div class="wrap section-grid">
+        <p class="section-index num">04</p>
+        <div class="section-body">
+          <h2>Principles</h2>
+          <ol class="principles">
+            <li><strong>Local first.</strong> Your devices, your data. Modules work offline.</li>
+            <li><strong>Independent utilities.</strong> Each module earns its place by doing one job well.</li>
+            <li><strong>Improve, don't replace.</strong> The transfer engine is extended with measurable gains.</li>
+            <li><strong>Lightweight.</strong> Few dependencies and no unnecessary background services.</li>
+          </ol>
+          <a class="text-link" href="MIGRATION.md">Read the migration plan</a>
+        </div>
       </div>
     </section>
 
     <section id="stack" class="section">
-      <div class="section-index num">05</div>
-      <div class="section-body">
-        <h2>Tech stack</h2>
-        <dl class="stack">
-          <div><dt>Backend</dt><dd>Go 1.26 · Wails v3</dd></div>
-          <div><dt>Frontend</dt><dd>Vue 3 · TypeScript · Vite 8 · Tailwind CSS 4</dd></div>
-          <div><dt>Package manager</dt><dd>Bun</dd></div>
-          <div><dt>Transport</dt><dd>UDP beacons · HTTP/TCP · HTTP/3 over QUIC</dd></div>
-          <div><dt>Storage</dt><dd>JSON config and history · localStorage for modules</dd></div>
-        </dl>
-        <div class="commands">
-          <button id="copy-build" type="button" class="btn">Copy build commands</button>
-          <code id="build-commands">bun install&#10;bun run build&#10;wails3 build</code>
-          <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
+      <div class="wrap section-grid">
+        <p class="section-index num">05</p>
+        <div class="section-body">
+          <h2>Tech stack</h2>
+          <dl class="stack">
+            <div><dt>Backend</dt><dd>Go 1.26 · Wails v3</dd></div>
+            <div><dt>Frontend</dt><dd>Vue 3 · TypeScript · Vite 8 · Tailwind CSS 4</dd></div>
+            <div><dt>Package manager</dt><dd>Bun</dd></div>
+            <div><dt>Storage</dt><dd>JSON config and history · localStorage for modules</dd></div>
+          </dl>
+          <div class="commands">
+            <button id="copy-build" type="button" class="btn">Copy build commands</button>
+            <code id="build-commands">bun install&#10;bun run build&#10;wails3 build</code>
+            <span id="copy-status" class="sr-only" role="status" aria-live="polite"></span>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="footer-inner">
-      <img src="../logo.png" alt="" width="28" height="28" />
+    <div class="wrap footer-inner">
+      <img src="../logo.png" alt="" width="24" height="24" />
       <span>Light — everything in one place.</span>
       <span class="meta">MIT licensed</span>
     </div>

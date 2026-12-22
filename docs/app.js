@@ -1,6 +1,6 @@
 const MODULES = [
   { name: 'Overview', desc: 'Personal dashboard and recent activity.' },
-  { name: 'Finance', desc: 'Expenses, budgets, debts, savings and charts.' },
+  { name: 'Finance', desc: 'Expenses, budgets, debts, savings and charts.', keywords: 'money' },
   { name: 'Goals', desc: 'Habits, milestones and progress tracking.' },
   { name: 'Monitoring', desc: 'Subscriptions, renewals, deadlines and websites.' },
   { name: 'Assets', desc: 'Inventory, warranties, rentals and borrowed items.' },
@@ -17,24 +17,20 @@ const empty = document.getElementById('module-empty')
 
 function render(query = '') {
   const q = query.trim().toLowerCase()
-  const items = MODULES.filter((m) => `${m.name} ${m.desc}`.toLowerCase().includes(q))
+  const items = MODULES.filter((m) => `${m.name} ${m.desc} ${m.keywords || ''}`.toLowerCase().includes(q))
   list.replaceChildren()
   items.forEach((m, i) => {
     const li = document.createElement('li')
-    li.className = 'module-card'
+    li.className = 'module-row'
 
-    const top = document.createElement('div')
-    top.className = 'module-card-top'
     const index = document.createElement('span')
     index.className = 'num'
     index.textContent = String(i + 1).padStart(2, '0')
-    top.append(index)
-
     const h3 = document.createElement('h3')
     h3.textContent = m.name
     const p = document.createElement('p')
     p.textContent = m.desc
-    li.append(top, h3, p)
+    li.append(index, h3, p)
     list.append(li)
   })
   empty.hidden = items.length > 0
