@@ -26,6 +26,16 @@ export type IconName =
   | 'wifi'
   | 'link'
   | 'chevron-right'
+  | 'home'
+  | 'target'
+  | 'activity'
+  | 'box'
+  | 'code'
+  | 'wrench'
+  | 'plus'
+  | 'arrow-right'
+  | 'wallet'
+  | 'bell'
 </script>
 
 <script setup lang="ts">
@@ -123,6 +133,36 @@ withDefaults(defineProps<{ name: IconName; size?: number }>(), { size: 18 })
     </template>
     <template v-else-if="name === 'chevron-right'">
       <path d="m9 18 6-6-6-6" />
+    </template>
+    <template v-else-if="name === 'home'">
+      <path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /><path d="M9 21v-7h6v7" />
+    </template>
+    <template v-else-if="name === 'target'">
+      <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" />
+    </template>
+    <template v-else-if="name === 'activity'">
+      <path d="M3 12h4l3-8 4 16 3-8h4" />
+    </template>
+    <template v-else-if="name === 'box'">
+      <path d="m12 2 9 5v10l-9 5-9-5V7Z" /><path d="m3 7 9 5 9-5M12 12v10" />
+    </template>
+    <template v-else-if="name === 'code'">
+      <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16" />
+    </template>
+    <template v-else-if="name === 'wrench'">
+      <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-3.2-3.2Z" />
+    </template>
+    <template v-else-if="name === 'plus'">
+      <path d="M12 5v14M5 12h14" />
+    </template>
+    <template v-else-if="name === 'arrow-right'">
+      <path d="M4 12h16M14 6l6 6-6 6" />
+    </template>
+    <template v-else-if="name === 'wallet'">
+      <rect x="2" y="6" width="20" height="14" rx="2" /><path d="M2 10h20M16 14h2" />
+    </template>
+    <template v-else-if="name === 'bell'">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M13 21a2 2 0 0 1-4 0" />
     </template>
     <template v-else>
       <circle cx="12" cy="12" r="9" />

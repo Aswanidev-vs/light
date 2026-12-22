@@ -1,41 +1,154 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import Icon from '../../components/common/Icon.vue'
-import { useLocalStore } from '../../composables/useLocalStore'
+import FinanceBarChart from '../../components/finance/FinanceBarChart.vue'
+import FinancePieChart from '../../components/finance/FinancePieChart.vue'
+import { useFinance } from '../../composables/useFinance'
 
-interface Expense { id: string; title: string; amount: number; category: string; date: string }
+type Tab = 'overview' | 'expenses' | 'budgets' | 'debts' | 'savings'
 
-const items = useLocalStore<Expense[]>('light:finance:expenses', [])
+const f = useFinance()
+const tab = ref<Tab>('overview')
+const month = ref(f.monthKey())
+
+// Expense form
 const title = ref('')
 const amount = ref<number | null>(null)
-const category = ref('general')
+const categoryId = ref(f.categories.value[0]?.id || 'other')
 const date = ref(new Date().toISOString().slice(0, 10))
 
-function add() {
-  const t = title.value.trim()
-  const a = Number(amount.value)
-  if (!t || !Number.isFinite(a) || a <= 0) return
-  items.value.unshift({ id: crypto.randomUUID(), title: t, amount: a, category: category.value, date: date.value })
+// Budget form
+const budgetLimit = ref<number | null>(null)
+const budgetCategory = ref<string>('')
+
+// Debt form
+const person = ref('')
+const debtType = ref<'lent' | 'borrowed'>('lent')
+const principal = ref<number | null>(null)
+
+// Savings form
+const goalName = ref('')
+const goalTarget = ref<number | null>(null)
+
+function addExpense() {
+  f.addExpense(title.value, Number(amount.value), categoryId.value, date.value)
   title.value = ''
   amount.value = null
 }
 
-function remove(id: string) {
-  items.value = items.value.filter((x) => x.id !== id)
+function setBudget() {
+  f.setBudget(month.value, budgetCategory.value || null, Number(budgetLimit.value))
+  budgetLimit.value = null
 }
 
-const total = computed(() => items.value.reduce((n, e) => n + e.amount, 0))
+function addDebt() {
+  f.addDebt(person.value, debtType.value, Number(principal.value))
+  person.value = ''
+  principal.value = null
+}
+
+function addSavings() {
+  f.addSavings(goalName.value, Number(goalTarget.value))
+  goalName.value = ''
+  goalTarget.value = null
+}
+
+const monthExpenses = computed(() => f.expenses.value.filter((e) => e.date.slice(0, 7) === month.value))
+const spentThisMonth = computed(() => monthExpenses.value.reduce((n, e) => n + e.amount, 0))
+const overallBudget = computed(() => f.budgets.value.find((b) => b.month === month.value && b.categoryId === null)?.limit ?? 0)
+const budgetLeft = computed(() => overallBudget.value - spentThisMonth.value)
+const netLent = computed(() =>
+  f.debts.value.reduce((n, d) => n + (d.type === 'lent' ? 1 : -1) * (d.principal - d.paid), 0),
+)
+const savingsTotal = computed(() => f.savings.value.reduce((n, s) => n + s.saved, 0))
+
+const barData = computed(() => {
+  const out: { month: string; amount: number }[] = []
+  const base = new Date(month.value + '-01T00:00:00')
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(base.getFullYear(), base.getMonth() - i, 1)
+    const key = d.toISOString().slice(0, 7)
+    out.push({ month: key, amount: f.monthTotals.value[key] || 0 })
+  }
+  return out
+})
+
+const tabs: { id: Tab; label: string }[] = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'expenses', label: 'Expenses' },
+  { id: 'budgets', label: 'Budgets' },
+  { id: 'debts', label: 'Debts' },
+  { id: 'savings', label: 'Savings' },
+]
 </script>
 
 <template>
   <div class="page">
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <div class="page-header">
-        <h1 class="page-title">Finance</h1>
-        <p class="meta num">Total spent · {{ total.toFixed(2) }}</p>
+        <div>
+          <h1 class="page-title">Finance</h1>
+          <p class="meta mt-1">Track &amp; manage your money, locally.</p>
+        </div>
+        <input v-model="month" type="month" class="field-input num w-40" aria-label="Month" />
       </div>
 
-      <form class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="add">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div class="card p-4">
+          <p class="meta">Spent this month</p>
+          <p class="num mt-1 text-2xl text-content">{{ spentThisMonth.toFixed(2) }}</p>
+        </div>
+        <div class="card p-4">
+          <p class="meta">Budget remaining</p>
+          <p class="num mt-1 text-2xl" :class="budgetLeft < 0 ? 'text-danger' : 'text-content'">{{ overallBudget ? budgetLeft.toFixed(2) : '—' }}</p>
+        </div>
+        <div class="card p-4">
+          <p class="meta">Net lent</p>
+          <p class="num mt-1 text-2xl text-content">{{ netLent.toFixed(2) }}</p>
+        </div>
+        <div class="card p-4">
+          <p class="meta">Saved</p>
+          <p class="num mt-1 text-2xl text-content">{{ savingsTotal.toFixed(2) }}</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button v-for="t in tabs" :key="t.id" type="button" class="btn text-sm" :class="tab === t.id ? 'btn-primary' : 'btn-secondary'" @click="tab = t.id">
+          {{ t.label }}
+        </button>
+      </div>
+
+      <!-- Overview -->
+      <div v-if="tab === 'overview'" class="flex flex-col gap-4">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <section class="card p-4">
+            <h2 class="section-title mb-2">Monthly spending</h2>
+            <FinanceBarChart :data="barData" />
+          </section>
+          <section class="card p-4">
+            <h2 class="section-title mb-4">By category</h2>
+            <FinancePieChart :data="f.categoryTotals(month)" />
+          </section>
+        </div>
+        <section class="card p-4">
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="section-title">Recent expenses</h2>
+            <button type="button" class="btn btn-quiet min-h-8 px-2 text-meta" @click="tab = 'expenses'">Manage →</button>
+          </div>
+          <ul v-if="monthExpenses.length" class="flex flex-col gap-2">
+            <li v-for="e in monthExpenses.slice(0, 6)" :key="e.id" class="flex items-center gap-3">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#9a8877' }" />
+              <span class="min-w-0 flex-1 truncate text-sm text-content">{{ e.title }}</span>
+              <span class="meta num">{{ e.date }}</span>
+              <span class="num text-sm text-content">{{ e.amount.toFixed(2) }}</span>
+            </li>
+          </ul>
+          <p v-else class="meta">No expenses this month.</p>
+        </section>
+      </div>
+
+      <!-- Expenses -->
+      <form v-if="tab === 'expenses'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addExpense">
         <div class="flex-1">
           <label class="field-label" for="exp-title">Expense</label>
           <input id="exp-title" v-model="title" class="field-input" placeholder="Groceries, rent…" />
@@ -46,7 +159,9 @@ const total = computed(() => items.value.reduce((n, e) => n + e.amount, 0))
         </div>
         <div class="sm:w-36">
           <label class="field-label" for="exp-cat">Category</label>
-          <input id="exp-cat" v-model="category" class="field-input" />
+          <select id="exp-cat" v-model="categoryId" class="field-input">
+            <option v-for="c in f.categories.value" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
         </div>
         <div class="sm:w-40">
           <label class="field-label" for="exp-date">Date</label>
@@ -55,22 +170,105 @@ const total = computed(() => items.value.reduce((n, e) => n + e.amount, 0))
         <button type="submit" class="btn btn-primary text-sm">Add</button>
       </form>
 
-      <ul v-if="items.length" class="flex flex-col gap-2">
-        <li v-for="e in items" :key="e.id" class="card flex items-center gap-3 p-3">
-          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface-2 text-content-muted">
-            <Icon name="download" :size="16" />
-          </span>
+      <ul v-if="tab === 'expenses'" class="flex flex-col gap-2">
+        <li v-for="e in f.expenses.value" :key="e.id" class="card flex items-center gap-3 p-3">
+          <span class="h-3 w-3 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#9a8877' }" />
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium text-content">{{ e.title }}</p>
-            <p class="meta">{{ e.category }} · {{ e.date }}</p>
+            <p class="meta">{{ f.categories.value.find(c => c.id === e.categoryId)?.name }} · {{ e.date }}</p>
           </div>
-          <span class="num shrink-0 text-sm text-content">{{ e.amount.toFixed(2) }}</span>
-          <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="remove(e.id)">
+          <span class="num text-sm text-content">{{ e.amount.toFixed(2) }}</span>
+          <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeExpense(e.id)">
             <Icon name="close" :size="16" />
           </button>
         </li>
       </ul>
-      <p v-else class="meta">No expenses recorded yet.</p>
+
+      <!-- Budgets -->
+      <form v-if="tab === 'budgets'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="setBudget">
+        <div class="flex-1">
+          <label class="field-label" for="b-cat">Scope</label>
+          <select id="b-cat" v-model="budgetCategory" class="field-input">
+            <option value="">Overall monthly</option>
+            <option v-for="c in f.categories.value" :key="c.id" :value="c.id">{{ c.name }}</option>
+          </select>
+        </div>
+        <div class="sm:w-40">
+          <label class="field-label" for="b-limit">Limit</label>
+          <input id="b-limit" v-model.number="budgetLimit" type="number" step="0.01" class="field-input num" />
+        </div>
+        <button type="submit" class="btn btn-primary text-sm">Set budget</button>
+      </form>
+      <ul v-if="tab === 'budgets'" class="flex flex-col gap-2">
+        <li v-for="b in f.budgets.value.filter(b => b.month === month)" :key="b.id" class="card p-4">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-sm font-medium text-content">{{ b.categoryId ? f.categories.value.find(c => c.id === b.categoryId)?.name : 'Overall' }}</p>
+            <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeBudget(b.id)"><Icon name="close" :size="16" /></button>
+          </div>
+          <p class="meta num mt-1">{{ (b.categoryId ? f.categoryTotals(month).find(c => c.id === b.categoryId)?.amount || 0 : spentThisMonth).toFixed(2) }} / {{ b.limit.toFixed(2) }}</p>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+            <div class="h-full origin-left rounded-full transition-[transform] duration-base ease-base" :class="((b.categoryId ? f.categoryTotals(month).find(c => c.id === b.categoryId)?.amount || 0 : spentThisMonth) > b.limit) ? 'bg-danger' : 'bg-accent'" :style="{ transform: `scaleX(${Math.min(1, ((b.categoryId ? f.categoryTotals(month).find(c => c.id === b.categoryId)?.amount || 0 : spentThisMonth)) / b.limit)})` }" />
+          </div>
+        </li>
+      </ul>
+
+      <!-- Debts -->
+      <form v-if="tab === 'debts'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addDebt">
+        <div class="flex-1">
+          <label class="field-label" for="d-person">Person</label>
+          <input id="d-person" v-model="person" class="field-input" placeholder="Name" />
+        </div>
+        <div class="sm:w-36">
+          <label class="field-label" for="d-type">Type</label>
+          <select id="d-type" v-model="debtType" class="field-input">
+            <option value="lent">I lent</option>
+            <option value="borrowed">I borrowed</option>
+          </select>
+        </div>
+        <div class="sm:w-32">
+          <label class="field-label" for="d-amount">Amount</label>
+          <input id="d-amount" v-model.number="principal" type="number" step="0.01" class="field-input num" />
+        </div>
+        <button type="submit" class="btn btn-primary text-sm">Add</button>
+      </form>
+      <ul v-if="tab === 'debts'" class="flex flex-col gap-2">
+        <li v-for="d in f.debts.value" :key="d.id" class="card flex flex-wrap items-center gap-3 p-3">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-content">{{ d.person }} <span class="meta">({{ d.type }})</span></p>
+            <p class="meta num">{{ (d.principal - d.paid).toFixed(2) }} remaining of {{ d.principal.toFixed(2) }}</p>
+          </div>
+          <button v-if="d.paid < d.principal" type="button" class="btn btn-secondary min-h-9 text-sm" @click="f.recordPayment(d.id, Math.min(10, d.principal - d.paid))">Pay 10</button>
+          <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeDebt(d.id)"><Icon name="close" :size="16" /></button>
+        </li>
+      </ul>
+
+      <!-- Savings -->
+      <form v-if="tab === 'savings'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addSavings">
+        <div class="flex-1">
+          <label class="field-label" for="s-name">Goal</label>
+          <input id="s-name" v-model="goalName" class="field-input" placeholder="Emergency fund, holiday…" />
+        </div>
+        <div class="sm:w-36">
+          <label class="field-label" for="s-target">Target</label>
+          <input id="s-target" v-model.number="goalTarget" type="number" step="0.01" class="field-input num" />
+        </div>
+        <button type="submit" class="btn btn-primary text-sm">Add</button>
+      </form>
+      <ul v-if="tab === 'savings'" class="flex flex-col gap-2">
+        <li v-for="s in f.savings.value" :key="s.id" class="card p-4">
+          <div class="flex items-center justify-between gap-2">
+            <p class="truncate text-sm font-medium text-content">{{ s.name }}</p>
+            <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeSavings(s.id)"><Icon name="close" :size="16" /></button>
+          </div>
+          <p class="meta num mt-1">{{ s.saved.toFixed(2) }} / {{ s.target.toFixed(2) }}</p>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+            <div class="h-full origin-left rounded-full bg-accent transition-[transform] duration-base ease-base" :style="{ transform: `scaleX(${Math.min(1, s.saved / s.target)})` }" />
+          </div>
+          <button v-if="s.saved < s.target" type="button" class="btn btn-secondary mt-3 min-h-9 text-sm" @click="f.contribute(s.id, Math.min(10, s.target - s.saved))">Add 10</button>
+        </li>
+      </ul>
+
+      <p v-if="tab !== 'overview'" class="meta">All finance data is stored only on this device.</p>
     </div>
   </div>
 </template>

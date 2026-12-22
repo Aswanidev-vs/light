@@ -9,33 +9,33 @@ export default {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#0d0d0b",
-          deep: "#080807",
+          DEFAULT: "#17120e",
+          deep: "#100c09",
         },
         surface: {
-          0: "#131311",
-          1: "#191917",
-          2: "#22211d",
-          3: "#2c2a24",
+          0: "#1b1511",
+          1: "#241c16",
+          2: "#30251d",
+          3: "#3d3025",
         },
         line: {
-          DEFAULT: "rgba(236,235,228,0.09)",
-          strong: "rgba(236,235,228,0.16)",
+          DEFAULT: "rgba(255,232,205,0.09)",
+          strong: "rgba(255,232,205,0.18)",
         },
         content: {
-          DEFAULT: "#ecebe4",
-          muted: "#a5a399",
-          faint: "#8b897f",
+          DEFAULT: "#f5ece1",
+          muted: "#c2b0a0",
+          faint: "#9a8877",
         },
         accent: {
-          DEFAULT: "#f0a500",
-          soft: "rgba(240,165,0,0.12)",
-          hover: "#ffb31f",
-          ink: "#141310",
+          DEFAULT: "#f2a03d",
+          soft: "rgba(242,160,61,0.14)",
+          hover: "#ffb252",
+          ink: "#1b1208",
         },
-        ok: "#4cc38a",
-        warn: "#e3b341",
-        danger: "#e5484d",
+        ok: "#6cc98b",
+        warn: "#f0b44c",
+        danger: "#e86a5c",
       },
       fontFamily: {
         sans: [
@@ -85,18 +85,9 @@ export default {
         slow: "320ms",
       },
       keyframes: {
-        fadeIn: {
-          "0%": { opacity: "0" },
-          "100%": { opacity: "1" },
-        },
-        rise: {
-          "0%": { transform: "translateY(8px)", opacity: "0" },
-          "100%": { transform: "translateY(0)", opacity: "1" },
-        },
-        pulse: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.35" },
-        },
+        fadeIn: { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+        rise: { "0%": { transform: "translateY(8px)", opacity: "0" }, "100%": { transform: "translateY(0)", opacity: "1" } },
+        pulse: { "0%, 100%": { opacity: "1" }, "50%": { opacity: "0.35" } },
       },
       animation: {
         fadeIn: "fadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1)",
