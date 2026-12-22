@@ -19,6 +19,17 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero { animation: rise 600ms var(--ease) both; }
+.section { animation: rise 500ms var(--ease) both; }
+.section:nth-of-type(2) { animation-delay: 60ms; }
+.section:nth-of-type(3) { animation-delay: 120ms; }
+.section:nth-of-type(4) { animation-delay: 180ms; }
+.section:nth-of-type(5) { animation-delay: 240ms; }
+
 body {
   margin: 0;
   background: var(--bg);

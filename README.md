@@ -13,10 +13,11 @@
 
 All other utilities were removed to keep Light focused on these two jobs.
 
-![Go](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)
+![Go](https://img.shields.io/badge/go-1.26-00ADD8?logo=go)
 ![Wails](https://img.shields.io/badge/wails-v3-FF5E1A)
 ![Vue](https://img.shields.io/badge/vue-3-42b883?logo=vue.js)
-![Tailwind](https://img.shields.io/badge/tailwind-3-06b6d4?logo=tailwindcss)
+![Tailwind](https://img.shields.io/badge/tailwind-4-06b6d4?logo=tailwindcss)
+![Bun](https://img.shields.io/badge/bun-package_manager-f9f1e1?logo=bun)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
 </div>
@@ -48,9 +49,20 @@ removed after sending and stale picker cache is cleaned at app startup.
 - **Parallel Transfers** — Up to four selected files can upload concurrently
 - **Transfer History** — Completed and failed transfers are logged
 - **Safe file handling** — Collision-safe destination names plus automatic cleanup of failed and stale partial files
-- **Dark interface** — quiet graphite surfaces with a single amber link accent, readable at a glance
+- **Monochrome interface** — restrained neutral surfaces with a single white accent
 
 See [docs/FEATURES.md](docs/FEATURES.md) for the complete current feature inventory and known limitations.
+
+## Finance
+
+- **Expenses** — log spending by category with notes and dates.
+- **Budgets** — daily, weekly, monthly and yearly limits per category or overall.
+- **Safe-to-spend** — daily allowance calculated from remaining budget and days.
+- **Thresholds** — healthy, warning and exceeded states with guardrail warnings.
+- **Money & leases** — track lent, borrowed, leased-out and leased-in obligations.
+- **Savings goals** — targets with contribution tracking.
+- **Charts** — monthly spending, category breakdown and budget vs. spent.
+- **Currency** — choose symbol (₹, $, €, £, ¥) and export/import JSON.
 
 ## HTTP/3 (QUIC) transport
 

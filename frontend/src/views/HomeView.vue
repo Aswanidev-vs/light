@@ -34,11 +34,12 @@ function openModule(id: string, routePath: string) {
 
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <button
-          v-for="m in filtered"
+          v-for="(m, i) in filtered"
           :key="m.id"
           type="button"
-          class="card flex min-h-32 flex-col items-center justify-center gap-2 p-6 text-center transition-colors duration-fast ease-base hover:bg-surface-2"
+          class="card flex min-h-32 flex-col items-center justify-center gap-2 p-6 text-center transition-colors duration-fast ease-base hover:bg-surface-2 motion-safe:animate-rise"
           :class="m.route === '/sharing' ? 'border-accent/60' : ''"
+          :style="{ animationDelay: (i * 60) + 'ms' }"
           @click="openModule(m.id, m.route)"
         >
           <span class="grid h-12 w-12 place-items-center rounded-xl bg-surface-2 text-accent">
@@ -49,7 +50,7 @@ function openModule(id: string, routePath: string) {
         </button>
       </div>
 
-      <section class="card flex flex-wrap items-center gap-4 p-5">
+      <section class="card flex flex-wrap items-center gap-4 p-5 motion-safe:animate-rise" style="animation-delay: 120ms">
         <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
           <Icon name="send" :size="22" />
         </span>

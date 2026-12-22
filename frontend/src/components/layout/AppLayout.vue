@@ -93,7 +93,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             v-model="search"
             type="search"
             class="field-input min-h-10 pl-9 pr-16"
-            placeholder="Search for tools… (e.g. QR, calculator, tracker)"
+            placeholder="Search for tools…"
             aria-label="Search for tools"
           />
           <kbd class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-sm border border-line bg-surface-2 px-1.5 py-0.5 text-[11px] text-content-faint">Ctrl + K</kbd>
@@ -105,14 +105,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           @click="router.push('/')"
         >
           <Icon name="search" :size="18" />
-        </button>
-
-        <button
-          class="no-drag grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-[#c46325] text-sm font-semibold text-accent-ink"
-          title="Local profile"
-          @click="showPair = true"
-        >
-          L
         </button>
       </header>
 
