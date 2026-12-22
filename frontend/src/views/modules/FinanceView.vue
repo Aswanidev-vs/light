@@ -152,20 +152,20 @@ const tabs: { id: Tab; label: string }[] = [
 <template>
   <div class="page">
     <div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
-      <div class="page-header">
-        <div>
+      <div class="page-header flex-wrap">
+        <div class="min-w-0">
           <h1 class="page-title">Finance</h1>
           <p class="meta mt-1">Track &amp; manage your money, locally.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <select v-model="f.currency.value" class="field-input num w-24" aria-label="Currency">
+        <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <select v-model="f.currency.value" class="field-input num w-24 shrink-0" aria-label="Currency">
             <option value="₹">₹ INR</option>
             <option value="$">$ USD</option>
             <option value="€">€ EUR</option>
             <option value="£">£ GBP</option>
             <option value="¥">¥ JPY</option>
           </select>
-          <input v-model="month" type="month" class="field-input num w-40" aria-label="Month" />
+          <input v-model="month" type="month" class="field-input num min-w-0 flex-1 sm:w-40 sm:flex-none" aria-label="Month" />
         </div>
       </div>
 

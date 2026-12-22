@@ -50,7 +50,7 @@ function openModule(id: string, routePath: string) {
         </button>
       </div>
 
-      <section class="card flex flex-wrap items-center gap-4 p-5 motion-safe:animate-rise" style="animation-delay: 120ms">
+      <section class="card flex flex-col items-start gap-4 p-5 motion-safe:animate-rise sm:flex-row sm:items-center" style="animation-delay: 120ms">
         <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent text-accent-ink">
           <Icon name="send" :size="22" />
         </span>
@@ -58,7 +58,7 @@ function openModule(id: string, routePath: string) {
           <h2 class="section-title">Lightning Fast Sharing</h2>
           <p class="meta mt-0.5">Send files, text and more across your devices in seconds.</p>
         </div>
-        <button type="button" class="btn btn-primary text-sm" @click="openModule('sharing', '/send')">
+        <button type="button" class="btn btn-primary w-full text-sm sm:w-auto" @click="openModule('sharing', '/send')">
           Share now
           <Icon name="arrow-right" :size="16" />
         </button>
