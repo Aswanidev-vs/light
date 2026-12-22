@@ -1,7 +1,11 @@
 import { ref, computed } from 'vue'
 import { Dialogs } from '@wailsio/runtime'
-import type { FileFilter } from '@wailsio/runtime/types/dialogs'
 import { FileTransferService } from '../../bindings/light/internal/light'
+
+interface FileFilter {
+  DisplayName: string
+  Pattern: string
+}
 import { useUI } from './useUI'
 
 const { toast } = useUI()
