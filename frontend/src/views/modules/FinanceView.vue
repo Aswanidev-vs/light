@@ -116,20 +116,20 @@ const tabs: { id: Tab; label: string }[] = [
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="card p-4">
           <p class="meta">Spent this month</p>
-          <p class="num mt-1 text-2xl text-content">{{ spentThisMonth.toFixed(2) }}</p>
+          <p class="num mt-1 text-2xl text-content">₹{{ spentThisMonth.toFixed(2) }}</p>
         </div>
         <div class="card p-4">
           <p class="meta">Budget remaining</p>
-          <p class="num mt-1 text-2xl" :class="budgetLeft < 0 ? 'text-danger' : 'text-content'">{{ overallBudget ? budgetLeft.toFixed(2) : '—' }}</p>
+          <p class="num mt-1 text-2xl" :class="budgetLeft < 0 ? 'text-danger' : 'text-content'">{{ overallBudget ? '₹' + budgetLeft.toFixed(2) : '—' }}</p>
         </div>
         <div class="card p-4">
           <p class="meta">Safe to spend today</p>
-          <p class="num mt-1 text-2xl text-content">{{ f.safeToSpend('monthly').toFixed(2) }}</p>
+          <p class="num mt-1 text-2xl text-content">₹{{ f.safeToSpend('monthly').toFixed(2) }}</p>
           <p class="meta mt-1">{{ f.remainingDays('monthly') }} days left</p>
         </div>
         <div class="card p-4">
           <p class="meta">Saved</p>
-          <p class="num mt-1 text-2xl text-content">{{ savingsTotal.toFixed(2) }}</p>
+          <p class="num mt-1 text-2xl text-content">₹{{ savingsTotal.toFixed(2) }}</p>
         </div>
       </div>
 
