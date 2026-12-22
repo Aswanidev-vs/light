@@ -71,8 +71,13 @@ function openModule(id: string, routePath: string) {
             <p class="meta">Tools Used This Month</p>
             <p class="num mt-1 text-2xl text-content">{{ toolCount }}</p>
           </div>
-          <div class="flex h-10 items-end gap-1">
-            <span v-for="(h, i) in [6, 10, 8, 14, 12, 18, 22]" :key="i" class="w-1.5 rounded-sm bg-accent" :style="{ height: h + 'px', opacity: 0.35 + i * 0.09 }" />
+          <div class="flex h-10 items-end gap-1" aria-hidden="true">
+            <span
+              v-for="i in 7"
+              :key="i"
+              class="w-1.5 rounded-sm bg-accent"
+              :style="{ height: 8 + Math.min(i, toolCount) * 4 + 'px', opacity: 0.35 + (i / 7) * 0.55 }"
+            />
           </div>
         </div>
         <div class="card p-4">
