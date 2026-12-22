@@ -23,8 +23,11 @@ const budgetCategory = ref<string>('')
 
 // Debt form
 const person = ref('')
-const debtType = ref<'lent' | 'borrowed'>('lent')
+const debtType = ref<'lent' | 'borrowed' | 'leased-out' | 'leased-in'>('lent')
 const principal = ref<number | null>(null)
+const debtDue = ref('')
+const debtItem = ref('')
+const paymentInputs = ref<Record<string, number>>({})
 
 // Savings form
 const goalName = ref('')
@@ -42,9 +45,11 @@ function setBudget() {
 }
 
 function addDebt() {
-  f.addDebt(person.value, debtType.value, Number(principal.value))
+  f.addDebt(person.value, debtType.value, Number(principal.value), debtDue.value || undefined, debtItem.value || undefined)
   person.value = ''
   principal.value = null
+  debtDue.value = ''
+  debtItem.value = ''
 }
 
 function addSavings() {
@@ -77,7 +82,7 @@ const tabs: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'expenses', label: 'Expenses' },
   { id: 'budgets', label: 'Budgets' },
-  { id: 'debts', label: 'Debts' },
+  { id: 'debts', label: 'Money & leases' },
   { id: 'savings', label: 'Savings' },
 ]
 </script>
@@ -212,33 +217,53 @@ const tabs: { id: Tab; label: string }[] = [
         </li>
       </ul>
 
-      <!-- Debts -->
-      <form v-if="tab === 'debts'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addDebt">
-        <div class="flex-1">
-          <label class="field-label" for="d-person">Person</label>
-          <input id="d-person" v-model="person" class="field-input" placeholder="Name" />
+      <!-- Debts / leasing -->
+      <form v-if="tab === 'debts'" class="card flex flex-col gap-3 p-4" @submit.prevent="addDebt">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="field-label" for="d-person">Person</label>
+            <input id="d-person" v-model="person" class="field-input" placeholder="Name" />
+          </div>
+          <div>
+            <label class="field-label" for="d-type">Type</label>
+            <select id="d-type" v-model="debtType" class="field-input">
+              <option value="lent">Money given (lent)</option>
+              <option value="borrowed">Money received (borrowed)</option>
+              <option value="leased-out">Leased out</option>
+              <option value="leased-in">Leased in</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="d-amount">Amount</label>
+            <input id="d-amount" v-model.number="principal" type="number" step="0.01" class="field-input num" />
+          </div>
+          <div>
+            <label class="field-label" for="d-due">Due date</label>
+            <input id="d-due" v-model="debtDue" type="date" class="field-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="field-label" for="d-item">Item / note</label>
+            <input id="d-item" v-model="debtItem" class="field-input" placeholder="Laptop lease, cash given…" />
+          </div>
         </div>
-        <div class="sm:w-36">
-          <label class="field-label" for="d-type">Type</label>
-          <select id="d-type" v-model="debtType" class="field-input">
-            <option value="lent">I lent</option>
-            <option value="borrowed">I borrowed</option>
-          </select>
-        </div>
-        <div class="sm:w-32">
-          <label class="field-label" for="d-amount">Amount</label>
-          <input id="d-amount" v-model.number="principal" type="number" step="0.01" class="field-input num" />
-        </div>
-        <button type="submit" class="btn btn-primary text-sm">Add</button>
+        <button type="submit" class="btn btn-primary self-start text-sm">Add</button>
       </form>
       <ul v-if="tab === 'debts'" class="flex flex-col gap-2">
-        <li v-for="d in f.debts.value" :key="d.id" class="card flex flex-wrap items-center gap-3 p-3">
-          <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-medium text-content">{{ d.person }} <span class="meta">({{ d.type }})</span></p>
-            <p class="meta num">{{ (d.principal - d.paid).toFixed(2) }} remaining of {{ d.principal.toFixed(2) }}</p>
+        <li v-for="d in f.debts.value" :key="d.id" class="card p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="truncate text-sm font-medium text-content">{{ d.person }}</p>
+            <span class="meta">{{ d.type }}{{ d.item ? ' · ' + d.item : '' }}{{ d.dueDate ? ' · due ' + d.dueDate : '' }}</span>
+            <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0 ml-auto" aria-label="Remove" @click="f.removeDebt(d.id)"><Icon name="close" :size="16" /></button>
           </div>
-          <button v-if="d.paid < d.principal" type="button" class="btn btn-secondary min-h-9 text-sm" @click="f.recordPayment(d.id, Math.min(10, d.principal - d.paid))">Pay 10</button>
-          <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeDebt(d.id)"><Icon name="close" :size="16" /></button>
+          <p class="meta num mt-2">{{ (d.principal - d.paid).toFixed(2) }} remaining of {{ d.principal.toFixed(2) }}</p>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+            <div class="h-full origin-left rounded-full bg-accent transition-[transform] duration-base ease-base" :style="{ transform: `scaleX(${Math.min(1, d.paid / d.principal)})` }" />
+          </div>
+          <div v-if="d.paid < d.principal" class="mt-3 flex flex-wrap items-center gap-2">
+            <input v-model.number="paymentInputs[d.id]" type="number" step="0.01" class="field-input num w-32" placeholder="Amount" />
+            <button type="button" class="btn btn-secondary min-h-9 text-sm" @click="f.recordPayment(d.id, Number(paymentInputs[d.id]) || 0); paymentInputs[d.id] = 0">Pay</button>
+            <button type="button" class="btn btn-quiet min-h-9 text-sm" @click="f.recordPayment(d.id, Math.min(10, d.principal - d.paid))">+10</button>
+          </div>
         </li>
       </ul>
 

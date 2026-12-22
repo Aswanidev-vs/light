@@ -4,7 +4,7 @@ import { useLocalStore } from './useLocalStore'
 export interface Category { id: string; name: string; color: string }
 export interface Expense { id: string; title: string; amount: number; categoryId: string; date: string; note?: string }
 export interface Budget { id: string; month: string; categoryId: string | null; limit: number }
-export interface Debt { id: string; person: string; type: 'lent' | 'borrowed'; principal: number; paid: number; dueDate?: string; note?: string }
+export interface Debt { id: string; person: string; type: 'lent' | 'borrowed' | 'leased-out' | 'leased-in'; principal: number; paid: number; dueDate?: string; item?: string }
 export interface SavingsGoal { id: string; name: string; target: number; saved: number; deadline?: string }
 
 const DEFAULT_CATEGORIES: Category[] = [
@@ -102,9 +102,9 @@ export function useFinance() {
     budgets.value = budgets.value.filter((b) => b.id !== id)
   }
 
-  function addDebt(person: string, type: 'lent' | 'borrowed', principal: number, dueDate?: string) {
+  function addDebt(person: string, type: 'lent' | 'borrowed' | 'leased-out' | 'leased-in', principal: number, dueDate?: string, item?: string) {
     if (!person.trim() || !Number.isFinite(principal) || principal <= 0) return
-    debts.value.unshift({ id: crypto.randomUUID(), person: person.trim(), type, principal, paid: 0, dueDate })
+    debts.value.unshift({ id: crypto.randomUUID(), person: person.trim(), type, principal, paid: 0, dueDate, item: item?.trim() || undefined })
   }
 
   function recordPayment(id: string, amount: number) {
