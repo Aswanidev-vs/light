@@ -7,7 +7,7 @@ const { toasts } = useUI()
 
 <template>
   <div
-    class="pointer-events-none fixed inset-x-0 top-[max(1rem,var(--app-inset-top))] z-[1100] flex flex-col items-center gap-2 px-4"
+    class="pointer-events-none fixed inset-x-0 top-[max(4.25rem,calc(var(--app-inset-top)+1rem))] z-[1100] flex flex-col items-center gap-2 px-4 md:top-[max(1rem,var(--app-inset-top))]"
     role="status"
     aria-live="polite"
   >
