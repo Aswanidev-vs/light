@@ -376,6 +376,20 @@ kbd {
 .terminal-card code { color: var(--text); font: 13px/1.7 var(--font-mono); white-space: pre; }
 
 /* Footer */
+.shot-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+}
+.shot-grid figure { margin: 0; }
+.shot-grid img {
+  width: 100%; height: auto; display: block;
+  border: 1px solid var(--line); border-radius: 12px;
+}
+.shot-grid figcaption { margin-top: 8px; color: var(--faint); font-size: 12px; }
+
+@media (max-width: 720px) {
+  .shot-grid { grid-template-columns: 1fr; }
+}
+
 .footer-inner {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 28px 28px;

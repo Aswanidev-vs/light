@@ -13,6 +13,11 @@
 
 All other utilities were removed to keep Light focused on these two jobs.
 
+## Screenshots
+
+![Home](docs/screenshot-home.png)
+![Finance](docs/screenshot-finance.png)
+
 ![Go](https://img.shields.io/badge/go-1.27.5-00ADD8?logo=go)
 ![Wails](https://img.shields.io/badge/wails-v3-FF5E1A)
 ![Vue](https://img.shields.io/badge/vue-3-42b883?logo=vue.js)
