@@ -58,7 +58,7 @@ onMounted(() => init())
       <div class="flex min-w-0 items-center gap-2 text-sm">
         <StatusDot status="online" />
         <span class="truncate text-ok">
-          {{ connectedId ? 'Connected to peer' : 'Group formed — you are the group owner' }}
+          {{ connectedId ? 'Connected to peer' : 'Group formed - you are the group owner' }}
         </span>
       </div>
       <button

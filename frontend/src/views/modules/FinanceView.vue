@@ -182,7 +182,7 @@ const tabs: { id: Tab; label: string }[] = [
         </div>
         <div class="card p-4 motion-safe:animate-rise" style="animation-delay: 60ms">
           <p class="meta">Budget remaining</p>
-          <p class="num mt-1 text-2xl" :class="budgetLeft < 0 ? 'text-danger' : 'text-content'">{{ overallBudget ? '₹' + budgetLeft.toFixed(2) : '—' }}</p>
+          <p class="num mt-1 text-2xl" :class="budgetLeft < 0 ? 'text-danger' : 'text-content'">{{ overallBudget ? '₹' + budgetLeft.toFixed(2) : '-' }}</p>
         </div>
         <div class="card p-4 motion-safe:animate-rise" style="animation-delay: 120ms">
           <p class="meta">Safe to spend today</p>
@@ -198,7 +198,7 @@ const tabs: { id: Tab; label: string }[] = [
       <div class="card p-4">
         <div class="mb-2 flex items-center justify-between">
           <h2 class="section-title">Monthly budget</h2>
-          <span class="meta num">{{ spentThisMonth.toFixed(2) }} / {{ overallBudget ? overallBudget.toFixed(2) : '—' }}</span>
+          <span class="meta num">{{ spentThisMonth.toFixed(2) }} / {{ overallBudget ? overallBudget.toFixed(2) : '-' }}</span>
         </div>
         <div class="h-2 w-full overflow-hidden rounded-full bg-surface-3">
           <div

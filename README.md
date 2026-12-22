@@ -8,8 +8,8 @@
 
 ### Modules
 
-- **Sharing** — high-speed, private, cross-platform device-to-device file transfer.
-- **Finance** — local expense tracking, budgets, debts and savings.
+- **Sharing** - high-speed, private, cross-platform device-to-device file transfer.
+- **Finance** - local expense tracking, budgets, debts and savings.
 
 All other utilities were removed to keep Light focused on these two jobs.
 
@@ -26,11 +26,11 @@ All other utilities were removed to keep Light focused on these two jobs.
 
 ## How It Works
 
-1. **Discovery** — Devices broadcast their presence via UDP beacons on the local network (port 9129). Each device periodically sends a JSON heartbeat containing its ID, name, type, and transfer port. Other devices listen and maintain a live device table with a 10-second TTL.
-2. **Pairing** — Scan a QR code or enter a 6-digit code to connect devices across subnets, or when auto-discovery doesn't reach them.
-3. **Transfer** — The sender streams files over HTTP/3 (QUIC) by default, probing the peer first and falling back to TCP automatically when the peer does not support QUIC or UDP is unavailable. The first bytes start streaming as soon as the receiver accepts; the integrity hash runs in the background. Each file includes a SHA-256 checksum; the receiver hashes the incoming stream, rejects mismatches, and only then moves the partial file into place.
-4. **Accept/Reject** — The receiver sees an incoming file prompt and can accept or decline. Auto-accept can be enabled in settings.
-5. **Progress** — Real-time progress, speed, and ETA are shown for every transfer. Pause, resume, and cancel are supported.
+1. **Discovery** - Devices broadcast their presence via UDP beacons on the local network (port 9129). Each device periodically sends a JSON heartbeat containing its ID, name, type, and transfer port. Other devices listen and maintain a live device table with a 10-second TTL.
+2. **Pairing** - Scan a QR code or enter a 6-digit code to connect devices across subnets, or when auto-discovery doesn't reach them.
+3. **Transfer** - The sender streams files over HTTP/3 (QUIC) by default, probing the peer first and falling back to TCP automatically when the peer does not support QUIC or UDP is unavailable. The first bytes start streaming as soon as the receiver accepts; the integrity hash runs in the background. Each file includes a SHA-256 checksum; the receiver hashes the incoming stream, rejects mismatches, and only then moves the partial file into place.
+4. **Accept/Reject** - The receiver sees an incoming file prompt and can accept or decline. Auto-accept can be enabled in settings.
+5. **Progress** - Real-time progress, speed, and ETA are shown for every transfer. Pause, resume, and cancel are supported.
 
 Failed or interrupted receives are written to a Light-owned partial filename
 and removed automatically. Stale partial artifacts older than 24 hours are
@@ -39,30 +39,30 @@ removed after sending and stale picker cache is cleaned at app startup.
 
 ## Features
 
-- **Zero Config** — Auto-discovery on LAN, no manual setup required
-- **Cross-Platform** — Wails-based desktop and mobile targets, with Windows and Android builds in the current release workflow
-- **QR Pairing** — Scan a QR code or enter a 6-digit code to connect devices
-- **Real-time Progress** — Live speed, ETA, and per-file progress tracking
-- **Pause / Resume / Cancel** — Full transfer control at any time
-- **Accept / Reject** — Incoming files require consent (or auto-accept)
-- **Bidirectional Sharing** — Each peer can send back to a remembered sender
-- **Parallel Transfers** — Up to four selected files can upload concurrently
-- **Transfer History** — Completed and failed transfers are logged
-- **Safe file handling** — Collision-safe destination names plus automatic cleanup of failed and stale partial files
-- **Monochrome interface** — restrained neutral surfaces with a single white accent
+- **Zero Config** - Auto-discovery on LAN, no manual setup required
+- **Cross-Platform** - Wails-based desktop and mobile targets, with Windows and Android builds in the current release workflow
+- **QR Pairing** - Scan a QR code or enter a 6-digit code to connect devices
+- **Real-time Progress** - Live speed, ETA, and per-file progress tracking
+- **Pause / Resume / Cancel** - Full transfer control at any time
+- **Accept / Reject** - Incoming files require consent (or auto-accept)
+- **Bidirectional Sharing** - Each peer can send back to a remembered sender
+- **Parallel Transfers** - Up to four selected files can upload concurrently
+- **Transfer History** - Completed and failed transfers are logged
+- **Safe file handling** - Collision-safe destination names plus automatic cleanup of failed and stale partial files
+- **Monochrome interface** - restrained neutral surfaces with a single white accent
 
 See [docs/FEATURES.md](docs/FEATURES.md) for the complete current feature inventory and known limitations.
 
 ## Finance
 
-- **Expenses** — log spending by category with notes and dates.
-- **Budgets** — daily, weekly, monthly and yearly limits per category or overall.
-- **Safe-to-spend** — daily allowance calculated from remaining budget and days.
-- **Thresholds** — healthy, warning and exceeded states with guardrail warnings.
-- **Money & leases** — track lent, borrowed, leased-out and leased-in obligations.
-- **Savings goals** — targets with contribution tracking.
-- **Charts** — monthly spending, category breakdown and budget vs. spent.
-- **Currency** — choose symbol (₹, $, €, £, ¥) and export/import JSON.
+- **Expenses** - log spending by category with notes and dates.
+- **Budgets** - daily, weekly, monthly and yearly limits per category or overall.
+- **Safe-to-spend** - daily allowance calculated from remaining budget and days.
+- **Thresholds** - healthy, warning and exceeded states with guardrail warnings.
+- **Money & leases** - track lent, borrowed, leased-out and leased-in obligations.
+- **Savings goals** - targets with contribution tracking.
+- **Charts** - monthly spending, category breakdown and budget vs. spent.
+- **Currency** - choose symbol (₹, $, €, £, ¥) and export/import JSON.
 
 ## HTTP/3 (QUIC) transport
 
@@ -104,10 +104,10 @@ device (the peer shows up in the regular list via the beacons).
 
 **Supported platforms:**
 
-- **Android** — fully implemented via the Java `WifiP2pManager` (JNI bridge in
+- **Android** - fully implemented via the Java `WifiP2pManager` (JNI bridge in
   `wifidirect_android.go` / `wifidirect_android_bridge.go`). Requests
   `NEARBY_WIFI_DEVICES` on Android 13+ or location on older releases.
-- **Windows** — implemented via the WinRT `WiFiDirectDevice` API
+- **Windows** - implemented via the WinRT `WiFiDirectDevice` API
   (`wifidirect_windows.go`). Wi-Fi Direct needs the `proximity` device
   capability, which an unpackaged `.exe` does not get by default. The Inno
   Setup installer ships and registers a small **identity (sparse) package**
@@ -116,9 +116,9 @@ device (the peer shows up in the regular list via the beacons).
   code-signing certificate needed) or when the package is signed with a trusted
   cert. If neither is in place, Wi-Fi Direct stays unavailable and the app
   silently falls back to the LAN path.
-- **Linux** — implemented via `wpa_supplicant` (`wpa_cli`, `p2p_connect` with
+- **Linux** - implemented via `wpa_supplicant` (`wpa_cli`, `p2p_connect` with
   push-button auth) when the tooling is present.
-- **macOS is NOT supported** — Apple only exposes MultipeerConnectivity, which
+- **macOS is NOT supported** - Apple only exposes MultipeerConnectivity, which
   cannot host the app's HTTP transfer server, so the toggle is hidden there.
 
 **Status.** The platform backends, the JNI/WinRT bridge, and the Send-view flow
@@ -128,7 +128,7 @@ validated in CI; treat the feature as experimental until confirmed on a real
 laptop + phone pair. On Windows, the `proximity` grant comes from the identity
 package in `build/windows/sparse/`; without a signing certificate it registers
 only under Developer Mode, so Windows Wi-Fi Direct is currently a
-developer/enthusiast path — ordinary users should transfer over the LAN (same
+developer/enthusiast path - ordinary users should transfer over the LAN (same
 Wi-Fi) instead.
 
 ## Tech Stack
@@ -149,13 +149,13 @@ Wi-Fi) instead.
 main.go                      Wails composition, embedded assets
 internal/light/              Go backend package
   models.go                  Domain types (Device, Transfer, Settings, etc.)
-  settings.go                SettingsService — config persistence + device ID
-  discovery.go               DiscoveryService — UDP beacon broadcast + Diagnostics
-  filetransfer.go            FileTransferService — HTTP server + sender upload
+  settings.go                SettingsService - config persistence + device ID
+  discovery.go               DiscoveryService - UDP beacon broadcast + Diagnostics
+  filetransfer.go            FileTransferService - HTTP server + sender upload
   quic.go                    Experimental HTTP/3 server/client + TCP fallback
   transport_bench_test.go    Local TCP-versus-QUIC integration test and benchmark
-  transfermanager.go         TransferManager — progress tracking + JSON history
-  qr.go                      QRCodeService — QR generation + pairing codes
+  transfermanager.go         TransferManager - progress tracking + JSON history
+  qr.go                      QRCodeService - QR generation + pairing codes
   broadcast_windows.go       SO_BROADCAST (Windows, syscall)
   broadcast_unix.go          SO_BROADCAST (Linux/macOS/Android, syscall)
 frontend/                    Vue 3 application + generated Wails bindings
