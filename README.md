@@ -4,7 +4,7 @@
 
 # Light
 
-**Fast, local, private file sharing**
+**Everything in one place.**
 
 ![Go](https://img.shields.io/badge/go-1.25-00ADD8?logo=go)
 ![Wails](https://img.shields.io/badge/wails-v3-FF5E1A)
