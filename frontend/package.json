@@ -10,18 +10,18 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@wailsio/runtime": "3.0.0-alpha.97",
+    "@wailsio/runtime": "3.1.0",
     "jsqr": "^1.4.0",
-    "vue": "^3.5.44",
-    "vue-router": "^4.4.0"
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",
-    "@vitejs/plugin-vue": "^6.0.0",
-    "postcss": "^8.5.25",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "postcss": "^8.5.35",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3",
-    "vite": "^8.3.5",
-    "vue-tsc": "^3.3.8"
+    "vite": "^8.4.5",
+    "vue-tsc": "^3.4.4"
   }
 }

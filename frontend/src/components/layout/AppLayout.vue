@@ -10,28 +10,42 @@ const { count } = useDiscovery()
 const { showPair } = useUI()
 
 const nav: { to: string; label: string; icon: IconName }[] = [
-  { to: '/send', label: 'Send', icon: 'send' },
-  { to: '/receive', label: 'Receive', icon: 'receive' },
-  { to: '/history', label: 'History', icon: 'history' },
+  { to: '/', label: 'Home', icon: 'search' },
+  { to: '/overview', label: 'Overview', icon: 'info' },
+  { to: '/finance', label: 'Finance', icon: 'download' },
+  { to: '/goals', label: 'Goals', icon: 'check' },
+  { to: '/monitoring', label: 'Monitoring', icon: 'clock' },
+  { to: '/assets', label: 'Assets', icon: 'folder' },
+  { to: '/lifestyle', label: 'Lifestyle', icon: 'device-desktop' },
+  { to: '/developer', label: 'Developer', icon: 'settings' },
+  { to: '/tools', label: 'Tools', icon: 'search' },
+  { to: '/documents', label: 'Documents', icon: 'file' },
+  { to: '/send', label: 'Sharing', icon: 'send' },
+  { to: '/settings', label: 'Settings', icon: 'settings' },
+]
+
+const mobileNav: { to: string; label: string; icon: IconName }[] = [
+  { to: '/', label: 'Home', icon: 'search' },
+  { to: '/send', label: 'Sharing', icon: 'send' },
+  { to: '/tools', label: 'Tools', icon: 'search' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
 ]
 </script>
 
 <template>
   <div class="app-shell flex min-h-0 flex-col md:flex-row">
-    <!-- Tablet rail / desktop sidebar -->
     <aside class="hidden w-[72px] shrink-0 flex-col border-r border-line bg-surface-0 md:flex lg:w-62">
       <div class="drag-region flex min-h-20 items-center justify-center px-3 lg:justify-start lg:px-5">
         <div class="brand-lockup">
           <img src="/logo.png" alt="" class="brand-logo" />
           <div class="hidden min-w-0 lg:block">
             <div class="text-base font-semibold leading-none text-content">Light</div>
-            <div class="mt-1 text-meta text-content-muted">Local transfer</div>
+            <div class="mt-1 text-meta text-content-muted">Everything in one place</div>
           </div>
         </div>
       </div>
 
-      <nav class="flex flex-col gap-1 px-2 pt-4 lg:px-3">
+      <nav class="flex flex-1 flex-col gap-1 overflow-y-auto px-2 pt-4 lg:px-3">
         <RouterLink
           v-for="n in nav"
           :key="n.to"
@@ -45,7 +59,7 @@ const nav: { to: string; label: string; icon: IconName }[] = [
         </RouterLink>
       </nav>
 
-      <div class="mt-auto border-t border-line p-3">
+      <div class="border-t border-line p-3">
         <button class="btn-quiet w-full justify-center lg:justify-start" @click="showPair = true">
           <Icon name="qrcode" :size="18" />
           <span class="hidden lg:inline">Pair device</span>
@@ -57,7 +71,6 @@ const nav: { to: string; label: string; icon: IconName }[] = [
       </div>
     </aside>
 
-    <!-- Mobile header -->
     <header
       class="mobile-header drag-region flex min-h-14 items-center justify-between border-b border-line bg-surface-0 px-4 pb-2 md:hidden"
     >
@@ -74,15 +87,13 @@ const nav: { to: string; label: string; icon: IconName }[] = [
       </button>
     </header>
 
-    <!-- Content -->
     <main class="min-h-0 flex-1 overflow-hidden">
       <slot />
     </main>
 
-    <!-- Mobile bottom nav -->
     <nav class="mobile-nav grid grid-cols-4 border-t border-line bg-surface-0 md:hidden">
       <RouterLink
-        v-for="n in nav"
+        v-for="n in mobileNav"
         :key="n.to"
         :to="n.to"
         class="nav-item-mobile"
