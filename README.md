@@ -135,11 +135,12 @@ Wi-Fi) instead.
 
 | Layer | Technology |
 |-------|------------|
-| Backend | Go 1.25 + Wails v3 |
-| Frontend | Vue 3 + TypeScript + Vite 8 + Tailwind CSS 3 |
+| Backend | Go 1.27.5 + Wails v3.1.0 |
+| Frontend | Vue 3 + TypeScript + Vite 8 + Tailwind CSS 4 |
+| Package manager | Bun |
 | Discovery | UDP broadcast beacons (port 9129) |
 | Transfer | Plain HTTP/TCP (port 9120, configurable) with optional HTTP/3 over QUIC |
-| History | JSON file (`~/.light/history.json`) |
+| Storage | JSON config and history (`~/.light`) + localStorage for modules |
 | QR | [skip2/go-qrcode](https://github.com/skip2/go-qrcode) + jsQR (browser) |
 
 ## Project Structure
@@ -159,12 +160,13 @@ internal/light/              Go backend package
   broadcast_unix.go          SO_BROADCAST (Linux/macOS/Android, syscall)
 frontend/                    Vue 3 application + generated Wails bindings
   src/
-    composables/             Reactive stores (useDiscovery, useTransfers, useSettings, useUI)
-    components/              UI components (devices, transfer, pair, common, layout)
-    views/                   Page views (Send, Receive, History, Settings)
+    composables/             Reactive stores (discovery, transfers, settings, finance, launcher)
+    components/              UI components (devices, transfer, finance, common, layout)
+    views/                   Page views (Home, Send, Receive, History, Settings, Finance)
     styles/                  Tailwind CSS + design tokens
-    lib/                     Helpers (event listener, byte formatting)
+    lib/                     Helpers (event listener, byte formatting, platform)
 build/                       Wails platform/build configuration
+docs/                        Standalone about page (HTML, CSS, JS)
 ```
 
 ## Download
@@ -178,9 +180,9 @@ build/                       Wails platform/build configuration
 
 ### Prerequisites
 
-- [Go 1.25+](https://go.dev/dl/)
-- [Node.js 22+](https://nodejs.org/)
-- [Wails3 CLI](https://v3.wails.io/) (`go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-beta.2`)
+- [Go 1.27.5+](https://go.dev/dl/)
+- [Bun](https://bun.sh/) (package manager and runtime)
+- [Wails3 CLI](https://v3.wails.io/) (`go install github.com/wailsapp/wails/v3/cmd/wails3@latest`)
 - Android builds additionally require JDK 17+, Android SDK Platform 35, and
   Android NDK `26.3.11579264`.
 
@@ -192,7 +194,7 @@ git clone https://github.com/Aswanidev-vs/light.git
 cd light
 
 # Install dependencies
-cd frontend && npm install && cd ..
+cd frontend && bun install && cd ..
 
 # Start development server
 wails3 dev
@@ -248,7 +250,7 @@ Settings are stored in `~/.light/settings.json`:
 ```
 ┌─────────────────────────────────────────────────┐
 │                   Frontend (Vue 3)              │
-│  SendView · ReceiveView · HistoryView · Settings │
+│  Home · Send · Receive · History · Settings · Finance │
 │         ↕ Events.On / wails.Call                │
 ├─────────────────────────────────────────────────┤
 │               Wails v3 bindings                  │
