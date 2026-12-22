@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import Icon from '../../components/common/Icon.vue'
 import FinanceBarChart from '../../components/finance/FinanceBarChart.vue'
 import FinancePieChart from '../../components/finance/FinancePieChart.vue'
+import FinanceBudgetChart from '../../components/finance/FinanceBudgetChart.vue'
 import { useFinance } from '../../composables/useFinance'
 
 type Tab = 'overview' | 'expenses' | 'budgets' | 'debts' | 'savings'
@@ -18,9 +19,16 @@ const categoryId = ref(f.categories.value[0]?.id || 'other')
 const date = ref(new Date().toISOString().slice(0, 10))
 
 // Budget form
-const budgetPeriod = ref<'monthly' | 'weekly'>('monthly')
+const budgetPeriod = ref<'daily' | 'weekly' | 'monthly' | 'yearly'>('monthly')
 const budgetLimit = ref<number | null>(null)
 const budgetCategory = ref<string>('')
+const categoryName = ref('')
+const categoryColor = ref('#b2b2b2')
+
+function addCategory() {
+  f.addCategory(categoryName.value, categoryColor.value)
+  categoryName.value = ''
+}
 
 // Debt form
 const person = ref('')
@@ -93,6 +101,45 @@ const expenseGuardrail = computed(() => {
   return ''
 })
 
+const fileInput = ref<HTMLInputElement | null>(null)
+
+function exportData() {
+  const data = {
+    categories: f.categories.value,
+    expenses: f.expenses.value,
+    budgets: f.budgets.value,
+    debts: f.debts.value,
+    savings: f.savings.value,
+    currency: f.currency.value,
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = 'light-finance.json'
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+async function importData(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  try {
+    const text = await file.text()
+    const data = JSON.parse(text)
+    if (Array.isArray(data.categories)) f.categories.value = data.categories
+    if (Array.isArray(data.expenses)) f.expensesRaw.value = data.expenses.map((e: any) => ({ ...e }))
+    if (Array.isArray(data.budgets)) f.budgets.value = data.budgets
+    if (Array.isArray(data.debts)) f.debts.value = data.debts
+    if (Array.isArray(data.savings)) f.savings.value = data.savings
+    if (typeof data.currency === 'string') f.currency.value = data.currency
+  } catch {
+    // ignore malformed import
+  }
+  input.value = ''
+}
+
 const tabs: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'expenses', label: 'Expenses' },
@@ -110,7 +157,22 @@ const tabs: { id: Tab; label: string }[] = [
           <h1 class="page-title">Finance</h1>
           <p class="meta mt-1">Track &amp; manage your money, locally.</p>
         </div>
-        <input v-model="month" type="month" class="field-input num w-40" aria-label="Month" />
+        <div class="flex items-center gap-2">
+          <select v-model="f.currency.value" class="field-input num w-24" aria-label="Currency">
+            <option value="₹">₹ INR</option>
+            <option value="$">$ USD</option>
+            <option value="€">€ EUR</option>
+            <option value="£">£ GBP</option>
+            <option value="¥">¥ JPY</option>
+          </select>
+          <input v-model="month" type="month" class="field-input num w-40" aria-label="Month" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" class="btn btn-secondary text-sm" @click="exportData">Export JSON</button>
+        <button type="button" class="btn btn-quiet text-sm" @click="fileInput?.click()">Import JSON</button>
+        <input ref="fileInput" type="file" accept="application/json" class="sr-only" @change="importData" />
       </div>
 
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -163,6 +225,10 @@ const tabs: { id: Tab; label: string }[] = [
           <section class="card p-4">
             <h2 class="section-title mb-4">By category</h2>
             <FinancePieChart :data="f.categoryTotals(month)" />
+          </section>
+          <section class="card p-4">
+            <h2 class="section-title mb-4">Budget vs spent</h2>
+            <FinanceBudgetChart :data="f.budgets.value.filter(b => b.period === 'monthly' && b.key === month && b.categoryId).map(b => ({ name: f.categories.value.find(c => c.id === b.categoryId)?.name || 'Category', spent: f.periodSpent('monthly', month, b.categoryId), limit: b.limit }))" />
           </section>
         </div>
         <section class="card p-4">
@@ -250,8 +316,10 @@ const tabs: { id: Tab; label: string }[] = [
           <div>
             <label class="field-label" for="b-period">Period</label>
             <select id="b-period" v-model="budgetPeriod" class="field-input">
-              <option value="monthly">Monthly</option>
+              <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
             </select>
           </div>
           <div>
@@ -268,6 +336,18 @@ const tabs: { id: Tab; label: string }[] = [
         </div>
         <button type="submit" class="btn btn-primary self-start text-sm">Set budget</button>
       </form>
+      <form v-if="tab === 'budgets'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addCategory">
+        <div class="flex-1">
+          <label class="field-label" for="c-name">New category</label>
+          <input id="c-name" v-model="categoryName" class="field-input" placeholder="Shopping, Health…" />
+        </div>
+        <div class="sm:w-28">
+          <label class="field-label" for="c-color">Color</label>
+          <input id="c-color" v-model="categoryColor" type="color" class="field-input h-11" />
+        </div>
+        <button type="submit" class="btn btn-secondary text-sm">Add category</button>
+      </form>
+
       <ul v-if="tab === 'budgets'" class="flex flex-col gap-2">
         <li v-for="b in f.budgets.value.filter(b => b.period === budgetPeriod && b.key === f.currentPeriodKey(budgetPeriod))" :key="b.id" class="card p-4">
           <div class="flex items-center justify-between gap-2">

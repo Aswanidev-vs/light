@@ -3,7 +3,7 @@ import { useLocalStore } from './useLocalStore'
 
 export interface Category { id: string; name: string; color: string }
 export interface Expense { id: string; title: string; amount: number; categoryId: string; date: string; note?: string }
-export interface Budget { id: string; month: string; categoryId: string | null; limit: number }
+export interface Budget { id: string; period: 'daily' | 'weekly' | 'monthly' | 'yearly'; key: string; categoryId: string | null; limit: number }
 export interface Debt { id: string; person: string; type: 'lent' | 'borrowed' | 'leased-out' | 'leased-in'; principal: number; paid: number; dueDate?: string; item?: string }
 export interface SavingsGoal { id: string; name: string; target: number; saved: number; deadline?: string }
 
@@ -43,9 +43,13 @@ export function useFinance() {
   const budgets = useLocalStore<Budget[]>('light:finance:budgets', [])
   const debts = useLocalStore<Debt[]>('light:finance:debts', [])
   const savings = useLocalStore<SavingsGoal[]>('light:finance:savings', [])
+  const currency = useLocalStore<string>('light:finance:currency', '₹')
 
   if (!migrated) {
     expensesRaw.value = migrateExpenses(expensesRaw.value, categories.value)
+    budgets.value = budgets.value.map((b: any) =>
+      b && b.key ? b : { id: b.id, period: 'monthly', key: b.month, categoryId: b.categoryId, limit: b.limit },
+    )
     migrated = true
   }
   const expenses = computed(() => expensesRaw.value as Expense[])
@@ -91,11 +95,75 @@ export function useFinance() {
       .sort((a, b) => b.amount - a.amount)
   }
 
-  function setBudget(month: string, categoryId: string | null, limit: number) {
+  function periodKey(period: 'daily' | 'weekly' | 'monthly' | 'yearly', date = new Date()) {
+    if (period === 'daily') return date.toISOString().slice(0, 10)
+    if (period === 'monthly') return date.toISOString().slice(0, 7)
+    if (period === 'yearly') return String(date.getFullYear())
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
+    const day = d.getUTCDay() || 7
+    d.setUTCDate(d.getUTCDate() + 4 - day)
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1))
+    const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
+    return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`
+  }
+
+  function currentPeriodKey(period: 'daily' | 'weekly' | 'monthly' | 'yearly') {
+    return periodKey(period, new Date())
+  }
+
+  function remainingDays(period: 'daily' | 'weekly' | 'monthly' | 'yearly') {
+    const now = new Date()
+    if (period === 'daily') return 1
+    if (period === 'weekly') {
+      const day = now.getDay() || 7
+      return Math.max(1, 8 - day)
+    }
+    if (period === 'monthly') {
+      const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+      return Math.max(1, last - now.getDate() + 1)
+    }
+    const last = new Date(now.getFullYear(), 11, 31)
+    const diff = Math.ceil((last.getTime() - now.getTime()) / 86400000)
+    return Math.max(1, diff + 1)
+  }
+
+  function periodSpent(period: 'daily' | 'weekly' | 'monthly' | 'yearly', key: string, categoryId: string | null = null) {
+    return expenses.value.reduce((n, e) => {
+      const ek = periodKey(period, new Date(e.date))
+      if (ek !== key) return n
+      if (categoryId && e.categoryId !== categoryId) return n
+      return n + e.amount
+    }, 0)
+  }
+
+  function budgetState(spent: number, limit: number): 'healthy' | 'warning' | 'exceeded' {
+    if (!limit) return 'healthy'
+    const ratio = spent / limit
+    if (ratio >= 1) return 'exceeded'
+    if (ratio >= 0.75) return 'warning'
+    return 'healthy'
+  }
+
+  function setBudget(period: 'daily' | 'weekly' | 'monthly' | 'yearly', categoryId: string | null, limit: number) {
     if (!Number.isFinite(limit) || limit <= 0) return
-    const i = budgets.value.findIndex((b) => b.month === month && b.categoryId === categoryId)
+    const key = currentPeriodKey(period)
+    const i = budgets.value.findIndex((b) => b.period === period && b.key === key && b.categoryId === categoryId)
     if (i >= 0) budgets.value[i].limit = limit
-    else budgets.value.push({ id: crypto.randomUUID(), month, categoryId, limit })
+    else budgets.value.push({ id: crypto.randomUUID(), period, key, categoryId, limit })
+  }
+
+  function safeToSpend(period: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'monthly') {
+    const key = currentPeriodKey(period)
+    const overall = budgets.value.find((b) => b.period === period && b.key === key && b.categoryId === null)
+    if (!overall) return 0
+    const spent = periodSpent(period, key, null)
+    const remaining = Math.max(0, overall.limit - spent)
+    return remaining / remainingDays(period)
+  }
+
+  function overallBudget(period: 'daily' | 'weekly' | 'monthly' | 'yearly' = 'monthly') {
+    const key = currentPeriodKey(period)
+    return budgets.value.find((b) => b.period === period && b.key === key && b.categoryId === null)?.limit ?? 0
   }
 
   function removeBudget(id: string) {
@@ -132,12 +200,23 @@ export function useFinance() {
     savings.value = savings.value.filter((s) => s.id !== id)
   }
 
+  function addCategory(name: string, color: string) {
+    if (!name.trim()) return
+    categories.value.push({ id: crypto.randomUUID(), name: name.trim(), color: color || '#b2b2b2' })
+  }
+
+  function removeCategory(id: string) {
+    categories.value = categories.value.filter((c) => c.id !== id)
+  }
+
   return {
     categories,
     expenses,
+    expensesRaw,
     budgets,
     debts,
     savings,
+    currency,
     monthKey,
     monthTotals,
     categoryTotals,
@@ -145,11 +224,20 @@ export function useFinance() {
     removeExpense,
     setBudget,
     removeBudget,
+    periodKey,
+    currentPeriodKey,
+    remainingDays,
+    periodSpent,
+    budgetState,
+    safeToSpend,
+    overallBudget,
     addDebt,
     recordPayment,
     removeDebt,
     addSavings,
     contribute,
     removeSavings,
+    addCategory,
+    removeCategory,
   }
 }
