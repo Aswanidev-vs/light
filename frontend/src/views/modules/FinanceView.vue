@@ -6,17 +6,26 @@ import FinancePieChart from '../../components/finance/FinancePieChart.vue'
 import FinanceBudgetChart from '../../components/finance/FinanceBudgetChart.vue'
 import { useFinance } from '../../composables/useFinance'
 
-type Tab = 'overview' | 'expenses' | 'budgets' | 'debts' | 'savings'
+type Tab = 'overview' | 'transactions' | 'budgets' | 'debts' | 'savings' | 'accounts'
 
 const f = useFinance()
 const tab = ref<Tab>('overview')
 const month = ref(f.monthKey())
 
-// Expense form
+// Transaction form
 const title = ref('')
 const amount = ref<number | null>(null)
+const type = ref<'income' | 'expense'>('expense')
 const categoryId = ref(f.categories.value[0]?.id || 'other')
+const accountId = ref('cash')
 const date = ref(new Date().toISOString().slice(0, 10))
+const note = ref('')
+const recurring = ref(false)
+const editingId = ref<string | null>(null)
+
+// Filters
+const searchQuery = ref('')
+const filterType = ref<'all' | 'income' | 'expense'>('all')
 
 // Budget form
 const budgetPeriod = ref<'daily' | 'weekly' | 'monthly' | 'yearly'>('monthly')
@@ -42,11 +51,53 @@ const paymentInputs = ref<Record<string, number>>({})
 const goalName = ref('')
 const goalTarget = ref<number | null>(null)
 
-function addExpense() {
-  f.addExpense(title.value, Number(amount.value), categoryId.value, date.value)
+function submitTransaction() {
+  const amt = Number(amount.value)
+  if (editingId.value) {
+    f.updateExpense(editingId.value, { title: title.value.trim(), amount: amt, type: type.value, categoryId: categoryId.value, accountId: accountId.value, date: date.value, note: note.value.trim() || undefined, recurring: recurring.value })
+  } else {
+    f.addExpense(title.value, amt, type.value, categoryId.value, accountId.value, date.value, note.value, recurring.value)
+  }
+  resetTransactionForm()
+}
+
+function resetTransactionForm() {
+  editingId.value = null
   title.value = ''
   amount.value = null
+  type.value = 'expense'
+  categoryId.value = f.categories.value[0]?.id || 'other'
+  accountId.value = 'cash'
+  date.value = new Date().toISOString().slice(0, 10)
+  note.value = ''
+  recurring.value = false
 }
+
+function editTransaction(e: any) {
+  editingId.value = e.id
+  title.value = e.title
+  amount.value = e.amount
+  type.value = e.type
+  categoryId.value = e.categoryId
+  accountId.value = e.accountId
+  date.value = e.date
+  note.value = e.note || ''
+  recurring.value = Boolean(e.recurring)
+  tab.value = 'transactions'
+}
+
+const filteredTransactions = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase()
+  return f.expenses.value.filter((e) => {
+    if (filterType.value !== 'all' && e.type !== filterType.value) return false
+    if (q && !`${e.title} ${e.note || ''}`.toLowerCase().includes(q)) return false
+    return true
+  })
+})
+
+const totalIncome = computed(() => f.expenses.value.filter(e => e.type === 'income').reduce((n, e) => n + e.amount, 0))
+const totalExpense = computed(() => f.expenses.value.filter(e => e.type === 'expense').reduce((n, e) => n + e.amount, 0))
+const netWorth = computed(() => totalIncome.value - totalExpense.value)
 
 function setBudget() {
   f.setBudget(budgetPeriod.value, budgetCategory.value || null, Number(budgetLimit.value))
@@ -102,11 +153,20 @@ const expenseGuardrail = computed(() => {
 })
 
 const fileInput = ref<HTMLInputElement | null>(null)
+const accountName = ref('')
+const accountType = ref<'cash' | 'bank' | 'card'>('cash')
+
+function addAccount() {
+  if (!accountName.value.trim()) return
+  f.accounts.value.push({ id: crypto.randomUUID(), name: accountName.value.trim(), type: accountType.value, balance: 0 })
+  accountName.value = ''
+}
 
 function exportData() {
   const data = {
     categories: f.categories.value,
     expenses: f.expenses.value,
+    accounts: f.accounts.value,
     budgets: f.budgets.value,
     debts: f.debts.value,
     savings: f.savings.value,
@@ -130,6 +190,7 @@ async function importData(event: Event) {
     const data = JSON.parse(text)
     if (Array.isArray(data.categories)) f.categories.value = data.categories
     if (Array.isArray(data.expenses)) f.expensesRaw.value = data.expenses.map((e: any) => ({ ...e }))
+    if (Array.isArray(data.accounts)) f.accounts.value = data.accounts
     if (Array.isArray(data.budgets)) f.budgets.value = data.budgets
     if (Array.isArray(data.debts)) f.debts.value = data.debts
     if (Array.isArray(data.savings)) f.savings.value = data.savings
@@ -142,10 +203,11 @@ async function importData(event: Event) {
 
 const tabs: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'expenses', label: 'Expenses' },
+  { id: 'transactions', label: 'Transactions' },
   { id: 'budgets', label: 'Budgets' },
   { id: 'debts', label: 'Money & leases' },
   { id: 'savings', label: 'Savings' },
+  { id: 'accounts', label: 'Accounts' },
 ]
 </script>
 
@@ -190,8 +252,9 @@ const tabs: { id: Tab; label: string }[] = [
           <p class="meta mt-1">{{ f.remainingDays('monthly') }} days left</p>
         </div>
         <div class="card p-4 motion-safe:animate-rise" style="animation-delay: 180ms">
-          <p class="meta">Saved</p>
-          <p class="num mt-1 text-2xl text-content">₹{{ savingsTotal.toFixed(2) }}</p>
+          <p class="meta">Net cashflow</p>
+          <p class="num mt-1 text-2xl text-content">{{ f.currency.value }}{{ netWorth.toFixed(2) }}</p>
+          <p class="meta mt-1">In {{ f.currency.value }}{{ totalIncome.toFixed(0) }} · Out {{ f.currency.value }}{{ totalExpense.toFixed(0) }}</p>
         </div>
       </div>
 
@@ -254,7 +317,7 @@ const tabs: { id: Tab; label: string }[] = [
         <section class="card p-4">
           <div class="mb-3 flex items-center justify-between">
             <h2 class="section-title">Recent expenses</h2>
-            <button type="button" class="btn btn-quiet min-h-8 px-2 text-meta" @click="tab = 'expenses'">Manage →</button>
+            <button type="button" class="btn btn-quiet min-h-8 px-2 text-meta" @click="tab = 'transactions'">Manage →</button>
           </div>
           <ul v-if="monthExpenses.length" class="flex flex-col gap-2">
             <li v-for="e in monthExpenses.slice(0, 6)" :key="e.id" class="flex items-center gap-3">
@@ -268,48 +331,84 @@ const tabs: { id: Tab; label: string }[] = [
         </section>
       </div>
 
-      <div v-if="tab === 'expenses' && expenseGuardrail" class="card flex items-center gap-2 border-warn/40 p-3 text-sm text-warn">
+      <div v-if="tab === 'transactions' && expenseGuardrail" class="card flex items-center gap-2 border-warn/40 p-3 text-sm text-warn">
         <Icon name="warning" :size="16" />
         <span>{{ expenseGuardrail }}</span>
       </div>
 
       <!-- Expenses -->
-      <form v-if="tab === 'expenses'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addExpense">
-        <div class="flex-1">
-          <label class="field-label" for="exp-title">Expense</label>
-          <input id="exp-title" v-model="title" class="field-input" placeholder="Groceries, rent…" />
+      <form v-if="tab === 'transactions'" class="card flex flex-col gap-3 p-4" @submit.prevent="submitTransaction">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="field-label" for="t-title">Title</label>
+            <input id="t-title" v-model="title" class="field-input" placeholder="Salary, groceries…" />
+          </div>
+          <div>
+            <label class="field-label" for="t-amount">Amount</label>
+            <input id="t-amount" v-model.number="amount" type="number" step="0.01" class="field-input num" />
+          </div>
+          <div>
+            <label class="field-label" for="t-type">Type</label>
+            <select id="t-type" v-model="type" class="field-input">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="t-cat">Category</label>
+            <select id="t-cat" v-model="categoryId" class="field-input">
+              <option v-for="c in f.categories.value" :key="c.id" :value="c.id">{{ c.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="t-acc">Account</label>
+            <select id="t-acc" v-model="accountId" class="field-input">
+              <option v-for="a in f.accounts.value" :key="a.id" :value="a.id">{{ a.name }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="t-date">Date</label>
+            <input id="t-date" v-model="date" type="date" class="field-input" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="field-label" for="t-note">Note</label>
+            <input id="t-note" v-model="note" class="field-input" />
+          </div>
+          <div class="sm:col-span-2 flex items-center gap-2">
+            <input id="t-recurring" v-model="recurring" type="checkbox" class="h-4 w-4 accent-accent" />
+            <label for="t-recurring" class="text-sm text-content-muted">Recurring</label>
+          </div>
         </div>
-        <div class="sm:w-28">
-          <label class="field-label" for="exp-amount">Amount</label>
-          <input id="exp-amount" v-model.number="amount" type="number" step="0.01" class="field-input num" />
+        <div class="flex gap-2">
+          <button type="submit" class="btn btn-primary text-sm">{{ editingId ? 'Save changes' : 'Add transaction' }}</button>
+          <button v-if="editingId" type="button" class="btn btn-secondary text-sm" @click="resetTransactionForm">Cancel</button>
         </div>
-        <div class="sm:w-36">
-          <label class="field-label" for="exp-cat">Category</label>
-          <select id="exp-cat" v-model="categoryId" class="field-input">
-            <option v-for="c in f.categories.value" :key="c.id" :value="c.id">{{ c.name }}</option>
-          </select>
-        </div>
-        <div class="sm:w-40">
-          <label class="field-label" for="exp-date">Date</label>
-          <input id="exp-date" v-model="date" type="date" class="field-input" />
-        </div>
-        <button type="submit" class="btn btn-primary text-sm">Add</button>
       </form>
-
-      <ul v-if="tab === 'expenses'" class="flex flex-col gap-2">
-        <li v-for="e in f.expenses.value" :key="e.id" class="card flex items-center gap-3 p-3">
+      <div v-if="tab === 'transactions'" class="flex flex-wrap items-center gap-2">
+        <input v-model="searchQuery" type="search" class="field-input min-w-0 flex-1" placeholder="Search transactions…" />
+        <select v-model="filterType" class="field-input w-32">
+          <option value="all">All</option>
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+      </div>
+      <ul v-if="tab === 'transactions'" class="flex flex-col gap-2">
+        <li v-for="e in filteredTransactions" :key="e.id" class="card flex items-center gap-3 p-3">
           <span class="h-3 w-3 shrink-0 rounded-full" :style="{ backgroundColor: f.categories.value.find(c => c.id === e.categoryId)?.color || '#929292' }" />
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium text-content">{{ e.title }}</p>
-            <p class="meta">{{ f.categories.value.find(c => c.id === e.categoryId)?.name }} · {{ e.date }}</p>
+            <p class="meta">{{ f.categories.value.find(c => c.id === e.categoryId)?.name }} · {{ e.date }}{{ e.recurring ? ' · recurring' : '' }}</p>
           </div>
-          <span class="num text-sm text-content">{{ e.amount.toFixed(2) }}</span>
+          <span class="num text-sm" :class="e.type === 'income' ? 'text-ok' : 'text-content'">{{ e.type === 'income' ? '+' : '-' }}{{ f.currency.value }}{{ e.amount.toFixed(2) }}</span>
+          <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Edit" @click="editTransaction(e)">
+            <Icon name="settings" :size="16" />
+          </button>
           <button type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.removeExpense(e.id)">
             <Icon name="close" :size="16" />
           </button>
         </li>
       </ul>
-
+      <p v-if="tab === 'transactions' && !filteredTransactions.length" class="meta">No transactions match.</p>
       <!-- Budgets -->
       <form v-if="tab === 'budgets'" class="card flex flex-col gap-3 p-4" @submit.prevent="setBudget">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -434,6 +533,34 @@ const tabs: { id: Tab; label: string }[] = [
             <div class="h-full origin-left rounded-full bg-accent transition-[transform] duration-base ease-base" :style="{ transform: `scaleX(${Math.min(1, s.saved / s.target)})` }" />
           </div>
           <button v-if="s.saved < s.target" type="button" class="btn btn-secondary mt-3 min-h-9 text-sm" @click="f.contribute(s.id, Math.min(10, s.target - s.saved))">Add 10</button>
+        </li>
+      </ul>
+
+      <!-- Accounts -->
+      <form v-if="tab === 'accounts'" class="card flex flex-col gap-3 p-4 sm:flex-row sm:items-end" @submit.prevent="addAccount">
+        <div class="flex-1">
+          <label class="field-label" for="a-name">Account name</label>
+          <input id="a-name" v-model="accountName" class="field-input" placeholder="Cash, HDFC, Card…" />
+        </div>
+        <div class="sm:w-36">
+          <label class="field-label" for="a-type">Type</label>
+          <select id="a-type" v-model="accountType" class="field-input">
+            <option value="cash">Cash</option>
+            <option value="bank">Bank</option>
+            <option value="card">Card</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary text-sm">Add account</button>
+      </form>
+      <ul v-if="tab === 'accounts'" class="flex flex-col gap-2">
+        <li v-for="a in f.accounts.value" :key="a.id" class="card flex items-center gap-3 p-3">
+          <span class="grid h-9 w-9 place-items-center rounded-md bg-surface-2 text-content-muted"><Icon name="wallet" :size="16" /></span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-content">{{ a.name }}</p>
+            <p class="meta">{{ a.type }}</p>
+          </div>
+          <span class="num text-sm text-content">{{ f.currency.value }}{{ a.balance.toFixed(2) }}</span>
+          <button v-if="!['cash','bank','card'].includes(a.id)" type="button" class="btn btn-quiet min-h-9 min-w-9 px-0" aria-label="Remove" @click="f.accounts.value = f.accounts.value.filter(x => x.id !== a.id)"><Icon name="close" :size="16" /></button>
         </li>
       </ul>
 
