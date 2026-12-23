@@ -2,7 +2,8 @@ import { computed } from 'vue'
 import { useLocalStore } from './useLocalStore'
 
 export interface Category { id: string; name: string; color: string }
-export interface Expense { id: string; title: string; amount: number; categoryId: string; date: string; note?: string }
+export interface Account { id: string; name: string; type: 'cash' | 'bank' | 'card'; balance: number }
+export interface Expense { id: string; title: string; amount: number; type: 'income' | 'expense'; categoryId: string; accountId: string; date: string; note?: string; recurring?: boolean }
 export interface Budget { id: string; period: 'daily' | 'weekly' | 'monthly' | 'yearly'; key: string; categoryId: string | null; limit: number }
 export interface Debt { id: string; person: string; type: 'lent' | 'borrowed' | 'leased-out' | 'leased-in'; principal: number; paid: number; dueDate?: string; item?: string }
 export interface SavingsGoal { id: string; name: string; target: number; saved: number; deadline?: string }
@@ -29,8 +30,12 @@ function migrateExpenses(raw: any[], categories: Category[]): Expense[] {
       id: e.id || crypto.randomUUID(),
       title: e.title || '',
       amount: Number(e.amount) || 0,
+      type: e.type === 'income' ? 'income' : 'expense',
       categoryId: cat.id,
+      accountId: typeof e.accountId === 'string' ? e.accountId : 'cash',
       date: e.date || new Date().toISOString().slice(0, 10),
+      note: e.note,
+      recurring: Boolean(e.recurring),
     }
   })
 }
@@ -42,6 +47,11 @@ export function useFinance() {
   const expensesRaw = useLocalStore<any[]>('light:finance:expenses', [])
   const budgets = useLocalStore<Budget[]>('light:finance:budgets', [])
   const debts = useLocalStore<Debt[]>('light:finance:debts', [])
+  const accounts = useLocalStore<Account[]>('light:finance:accounts', [
+    { id: 'cash', name: 'Cash', type: 'cash', balance: 0 },
+    { id: 'bank', name: 'Bank', type: 'bank', balance: 0 },
+    { id: 'card', name: 'Card', type: 'card', balance: 0 },
+  ])
   const savings = useLocalStore<SavingsGoal[]>('light:finance:savings', [])
   const currency = useLocalStore<string>('light:finance:currency', '₹')
 
@@ -54,16 +64,25 @@ export function useFinance() {
   }
   const expenses = computed(() => expensesRaw.value as Expense[])
 
-  function addExpense(title: string, amount: number, categoryId: string, date: string, note?: string) {
+  function addExpense(title: string, amount: number, type: 'income' | 'expense', categoryId: string, accountId: string, date: string, note?: string, recurring = false) {
     if (!title.trim() || !Number.isFinite(amount) || amount <= 0) return
     expensesRaw.value.unshift({
       id: crypto.randomUUID(),
       title: title.trim(),
       amount,
+      type,
       categoryId,
+      accountId: accountId || 'cash',
       date: date || new Date().toISOString().slice(0, 10),
       note: note?.trim() || undefined,
+      recurring,
     })
+  }
+
+  function updateExpense(id: string, patch: Partial<Expense>) {
+    const i = expensesRaw.value.findIndex((e: any) => e.id === id)
+    if (i < 0) return
+    expensesRaw.value[i] = { ...expensesRaw.value[i], ...patch }
   }
 
   function removeExpense(id: string) {
@@ -129,6 +148,7 @@ export function useFinance() {
 
   function periodSpent(period: 'daily' | 'weekly' | 'monthly' | 'yearly', key: string, categoryId: string | null = null) {
     return expenses.value.reduce((n, e) => {
+      if (e.type !== 'expense') return n
       const ek = periodKey(period, new Date(e.date))
       if (ek !== key) return n
       if (categoryId && e.categoryId !== categoryId) return n
@@ -213,6 +233,7 @@ export function useFinance() {
     categories,
     expenses,
     expensesRaw,
+    accounts,
     budgets,
     debts,
     savings,
@@ -221,6 +242,7 @@ export function useFinance() {
     monthTotals,
     categoryTotals,
     addExpense,
+    updateExpense,
     removeExpense,
     setBudget,
     removeBudget,
