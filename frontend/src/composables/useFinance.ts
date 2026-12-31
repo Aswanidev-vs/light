@@ -64,6 +64,20 @@ export function useFinance() {
   }
   const expenses = computed(() => expensesRaw.value as Expense[])
 
+  // Post due recurring transactions once per session.
+  let recurringProcessed = false
+  if (!recurringProcessed) {
+    recurringProcessed = true
+    const monthKey = new Date().toISOString().slice(0, 7)
+    const templates = expenses.value.filter((e) => e.recurring)
+    for (const t of templates) {
+      const exists = expenses.value.some((e) => e.id !== t.id && e.title === t.title && e.date.slice(0, 7) === monthKey)
+      if (!exists) {
+        expensesRaw.value.unshift({ ...t, id: crypto.randomUUID(), date: new Date().toISOString().slice(0, 10) })
+      }
+    }
+  }
+
   function addExpense(title: string, amount: number, type: 'income' | 'expense', categoryId: string, accountId: string, date: string, note?: string, recurring = false) {
     if (!title.trim() || !Number.isFinite(amount) || amount <= 0) return
     expensesRaw.value.unshift({

@@ -4,6 +4,7 @@ import Icon from '../../components/common/Icon.vue'
 import FinanceBarChart from '../../components/finance/FinanceBarChart.vue'
 import FinancePieChart from '../../components/finance/FinancePieChart.vue'
 import FinanceBudgetChart from '../../components/finance/FinanceBudgetChart.vue'
+import FinanceCashflowChart from '../../components/finance/FinanceCashflowChart.vue'
 import { useFinance } from '../../composables/useFinance'
 
 type Tab = 'overview' | 'transactions' | 'budgets' | 'debts' | 'savings' | 'accounts'
@@ -136,6 +137,27 @@ const barData = computed(() => {
     out.push({ month: key, amount: f.monthTotals.value[key] || 0 })
   }
   return out
+})
+
+const cashflowData = computed(() => {
+  const out: { month: string; income: number; expense: number }[] = []
+  const base = new Date(month.value + '-01T00:00:00')
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(base.getFullYear(), base.getMonth() - i, 1)
+    const key = d.toISOString().slice(0, 7)
+    const rows = f.expenses.value.filter((e) => e.date.slice(0, 7) === key)
+    out.push({ month: key, income: rows.filter(e => e.type === 'income').reduce((n, e) => n + e.amount, 0), expense: rows.filter(e => e.type === 'expense').reduce((n, e) => n + e.amount, 0) })
+  }
+  return out
+})
+
+const budgetAlerts = computed(() => {
+  const key = month.value
+  return f.budgets.value.filter(b => b.period === 'monthly' && b.key === key).map(b => {
+    const spent = b.categoryId ? f.periodSpent('monthly', key, b.categoryId) : spentThisMonth.value
+    const state = f.budgetState(spent, b.limit)
+    return { ...b, spent, state, name: b.categoryId ? f.categories.value.find(c => c.id === b.categoryId)?.name || 'Category' : 'Overall' }
+  }).filter(b => b.state !== 'healthy')
 })
 
 const expenseGuardrail = computed(() => {
@@ -312,6 +334,22 @@ const tabs: { id: Tab; label: string }[] = [
             </li>
           </ul>
           <p v-else class="meta">No category budgets yet.</p>
+        </section>
+
+        <section v-if="budgetAlerts.length" class="card p-4">
+          <h2 class="section-title mb-3">Budget alerts</h2>
+          <ul class="flex flex-col gap-2">
+            <li v-for="a in budgetAlerts" :key="a.id" class="flex items-center gap-2 text-sm">
+              <Icon name="warning" :size="16" :class="a.state === 'exceeded' ? 'text-danger' : 'text-warn'" />
+              <span class="text-content">{{ a.name }} is {{ a.state }}</span>
+              <span class="meta num ml-auto">{{ a.spent.toFixed(2) }} / {{ a.limit.toFixed(2) }}</span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card p-4">
+          <h2 class="section-title mb-4">Cashflow</h2>
+          <FinanceCashflowChart :data="cashflowData" />
         </section>
 
         <section class="card p-4">
